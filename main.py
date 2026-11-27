@@ -20,7 +20,10 @@ while running:
 
     screen.fill("black")
 
-    pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+    old_x = player_x
+    old_y = player_y
+    
+    #movement
     keys = pygame.key.get_pressed()
     if keys[pygame.K_ESCAPE]:
         running = False
@@ -33,7 +36,9 @@ while running:
     elif keys[pygame.K_a]:
         player_x -= 300 *dt
 
+    player = pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
 
+    #SCREEN_WRAPPING baby
     if player_x + player_width >= WIDTH:
         player_x = 0
     elif player_x <= 0:
@@ -42,6 +47,24 @@ while running:
         player_y = 0
     elif player_y <= 0:
         player_y = HEIGHT - player_height
+
+    #obstacle
+    wall_x = 400
+    wall_y = 400
+    wall_height = 100
+    wall_width = 100
+    wall = pygame.draw.rect(screen,"purple", (wall_x, wall_y,wall_width,wall_height))
+    if player.colliderect(wall):
+        player_x = old_x
+        pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+    if player.colliderect(wall):
+        player_y = old_y
+        pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+
+        
+
+
+
     pygame.display.flip()
     dt = clock.tick (60)/1000
 
