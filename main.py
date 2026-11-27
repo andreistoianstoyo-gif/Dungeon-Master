@@ -1,4 +1,5 @@
 import pygame
+from level1 import level_walls
 
 pygame.init()
 HEIGHT = 720
@@ -53,13 +54,14 @@ while running:
     wall_y = 400
     wall_height = 100
     wall_width = 100
-    wall = pygame.draw.rect(screen,"purple", (wall_x, wall_y,wall_width,wall_height))
-    if player.colliderect(wall):
-        player_x = old_x
-        pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
-    if player.colliderect(wall):
-        player_y = old_y
-        pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+    for wall in level_walls:
+        pygame.draw.rect(screen,"purple",wall)
+        if player.colliderect(wall):
+            player_x = old_x
+            pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+        if player.colliderect(wall):
+            player_y = old_y
+            pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
 
         
 
