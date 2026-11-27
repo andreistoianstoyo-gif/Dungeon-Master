@@ -1,21 +1,15 @@
 import pygame
-from level1 import level_walls,level_floors
+
 
 pygame.init()
 HEIGHT = 720
 WIDTH = 1280
 screen = pygame.display.set_mode((WIDTH,HEIGHT))
+from level1 import level_walls,level_floors,player_start
+player_x,player_y = player_start
 clock = pygame.time.Clock()
 running = True
 dt = 0
-
-player_x = 25
-player_y = 25
-player_width = 20
-player_height = 40
-
-player = pygame.Rect(player_x,player_y,player_width,player_height)
-
 
 
 while running:
@@ -24,15 +18,14 @@ while running:
             running = False
 
 
-
-    screen.fill("black")
-
+    screen.fill((34,34,34))
+    player = 
     keys = pygame.key.get_pressed()
 
-    for wall in level_walls:
-        pygame.draw.rect(screen,"red",wall)
-    for floor in level_floors:
-        pygame.draw.rect(screen,"green",floor)
+    for floor_rect,floor_image in level_floors:
+        screen.blit(floor_image,floor_rect)
+    for wall_rect, wall_image in level_walls:
+        screen.blit(wall_image,wall_rect)
 
     pygame.display.flip()
     dt = clock.tick (60)/1000
