@@ -9,8 +9,8 @@ clock = pygame.time.Clock()
 running = True
 dt = 0
 
-player_x = 100
-player_y = 100
+player_x = 25
+player_y = 25
 player_width = 20
 player_height = 40
 
@@ -37,17 +37,19 @@ while running:
     elif keys[pygame.K_a]:
         player_x -= 300 *dt
 
-    player = pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+    
 
     #SCREEN_WRAPPING baby
     if player_x + player_width >= WIDTH:
-        player_x = 0
+        player_x = old_x
     elif player_x <= 0:
-        player_x = WIDTH - player_width
+        player_x = old_x
     elif player_y + player_height >= HEIGHT:
-        player_y = 0
+        player_y = old_y
     elif player_y <= 0:
-        player_y = HEIGHT - player_height
+        player_y = old_y
+
+    player = pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
 
     #obstacle
     wall_x = 400

@@ -1,6 +1,6 @@
 import pygame
 
 level_walls = [
-    pygame.Rect(400,400,100,20),
-    pygame.Rect(420,200,100,100)
+    pygame.Rect(0,100,200,720),
+    pygame.Rect(420,400,100,100)
 ]
