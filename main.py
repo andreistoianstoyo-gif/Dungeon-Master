@@ -14,6 +14,8 @@ player_y = 25
 player_width = 20
 player_height = 40
 
+player = pygame.Rect(player_x,player_y,player_width,player_height)
+
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -21,51 +23,44 @@ while running:
 
     screen.fill("black")
 
-    old_x = player_x
-    old_y = player_y
-    
-    #movement
     keys = pygame.key.get_pressed()
-    if keys[pygame.K_ESCAPE]:
-        running = False
-    elif keys[pygame.K_w]:
-        player_y -= 300 * dt
-    elif keys[pygame.K_s]:
-        player_y += 300 * dt
-    elif keys[pygame.K_d]:
+
+    #X-axis things
+    old_x = player_x
+    if keys[pygame.K_d]:
         player_x += 300 * dt
-    elif keys[pygame.K_a]:
-        player_x -= 300 *dt
+    if keys[pygame.K_a]:
+        player_x -= 300 * dt
 
-    
-
-    #SCREEN_WRAPPING baby
-    if player_x + player_width >= WIDTH:
+    if player_x + player_width >= WIDTH or player_x <= 0:
         player_x = old_x
-    elif player_x <= 0:
-        player_x = old_x
-    elif player_y + player_height >= HEIGHT:
-        player_y = old_y
-    elif player_y <= 0:
-        player_y = old_y
 
-    player = pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+    player.x = int(player_x)
 
-    #obstacle
-    wall_x = 400
-    wall_y = 400
-    wall_height = 100
-    wall_width = 100
     for wall in level_walls:
         pygame.draw.rect(screen,"purple",wall)
         if player.colliderect(wall):
             player_x = old_x
-            pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+            player.x = int(player_x)
+
+    #Y-axis things
+    old_y = player_y
+    if keys[pygame.K_w]:
+        player_y -= 300 * dt
+    if keys[pygame.K_s]:
+        player_y += 300*dt
+
+    if player_y + player_height >= HEIGHT or player_y <= 0:
+        player_y = old_y
+
+    player.y = int(player_y)
+
+    for wall in level_walls:
         if player.colliderect(wall):
             player_y = old_y
-            pygame.draw.rect(screen, "red", (player_x,player_y, player_width,player_height))
+            player.y = int(player_y)
 
-        
+    pygame.draw.rect(screen,"red",player)
 
 
 
