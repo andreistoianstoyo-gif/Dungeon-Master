@@ -4,7 +4,7 @@ pygame.init()
 HEIGHT = 720
 WIDTH = 1280
 screen = pygame.display.set_mode((WIDTH,HEIGHT))
-from level1 import level_walls,level_floors,player_start,TILE_SIZE
+from level1 import level_walls,level_floors,player_start,idle_animation_knight
 player_x,player_y = player_start
 clock = pygame.time.Clock()
 running = True
@@ -68,8 +68,9 @@ while running:
 
 
     pygame.draw.rect(screen,"red",player)
-
+    for knight_image in idle_animation_knight:
+        screen.blit(knight_image,(0,0))
+    
     pygame.display.flip()
     dt = clock.tick (60)/1000
-
 pygame.quit()

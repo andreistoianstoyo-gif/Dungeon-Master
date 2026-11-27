@@ -32,6 +32,16 @@ floor_images = [
 
 level_walls = []
 level_floors = []
+x,y = pygame.Surface.get_size(pygame.image.load("assets/sprites/knight/knight_f_idle_anim_f0.png"))
+idle_animation_knight = [
+    pygame.transform.scale(pygame.image.load("assets/sprites/knight/knight_f_idle_anim_f0.png").convert_alpha(),(x*3,y*3)),
+    pygame.transform.scale(pygame.image.load("assets/sprites/knight/knight_f_idle_anim_f1.png").convert_alpha(),(x*3,y*3)),
+    pygame.transform.scale(pygame.image.load("assets/sprites/knight/knight_f_idle_anim_f2.png").convert_alpha(),(x*3,y*3)),
+    pygame.transform.scale(pygame.image.load("assets/sprites/knight/knight_f_idle_anim_f3.png").convert_alpha(),(x*3,y*3)),
+]
+
+
+
 
 for row_index,row in enumerate(LEVEL_MAP):
     y = row_index * TILE_SIZE
