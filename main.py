@@ -6,7 +6,7 @@ WIDTH = 960
 screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.FULLSCREEN | pygame.SCALED)
 from level1 import level_walls,level_floors,player_start,wall_hitboxes,MAP_WIDTH,MAP_HEIGHT,monster_start
 from player import idle_animation_knight,run_animation_knight
-from monster import idle_animation_monster, run_animation_monster
+from monster import idle_animation_monster, run_animation_monster,draw_monster_hp,MONSTER_MAX_HP
 from pathfinding import pathfind
 player_x,player_y = player_start
 monster_x, monster_y = monster_start
@@ -19,6 +19,7 @@ animation_timer = 0
 image_index = 0
 facing_left = False
 monster_facing_left = False
+monster_hp = MONSTER_MAX_HP
 
 player = pygame.Rect(player_x,player_y,32,32)
 monster = pygame.Rect(monster_x,monster_y,32,32)
@@ -26,6 +27,10 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.K_SPACE:
+            monster_hp = max(0,monster_hp - 20)
+        if event.type == pygame.K_r:
+            monster_hp == MONSTER_MAX_HP
 
  
     screen.fill((34,34,34))
@@ -91,9 +96,9 @@ while running:
     elif monster_x == old_monster_x or monster_y == old_monster_y:
         current_list_1 = idle_animation_monster
 
-    if player.centerx < monster.centerx + 5:
+    if player.centerx < monster.centerx - 5:
         monster_facing_left = True
-    elif player.centery > monster.centery + 5:
+    elif player.centerx > monster.centery + 5:
         monster_facing_left = False
 
 
@@ -122,8 +127,9 @@ while running:
     monster_image_rect = monster_current_image.get_rect(midbottom = monster.midbottom)
 
     
-
-    screen.blit(monster_current_image,monster_image_rect.move(-camera_x,-camera_y))
+    if monster_hp>0:
+        screen.blit(monster_current_image,monster_image_rect.move(-camera_x,-camera_y))
+        draw_monster_hp(screen,monster_image_rect,monster_hp,MONSTER_MAX_HP,camera_x,camera_y)
     screen.blit(player_current_image,player_image_rect.move(-camera_x,-camera_y))
     
 
