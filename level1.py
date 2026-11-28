@@ -1,6 +1,6 @@
 import pygame
 import random
-TILE_SIZE = 48
+
 
 LEVEL_MAP = [
     "ATTTTTTTTTTTTTTTTTTTTTTTTD",

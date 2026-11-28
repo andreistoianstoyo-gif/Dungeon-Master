@@ -1,8 +1,7 @@
 import pygame
 
 pygame.init()
-HEIGHT = 540
-WIDTH = 960
+
 screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.FULLSCREEN | pygame.SCALED)
 from level1 import level_walls,level_floors,player_start,wall_hitboxes,MAP_WIDTH,MAP_HEIGHT,monster_start
 from player import idle_animation_knight,run_animation_knight,PLAYER_MAX_HP,draw_player_hearts,draw_sword,get_sword_hitbox
@@ -15,6 +14,9 @@ font_small = pygame.font.Font(None,30)
 player_x,player_y = player_start
 monster_x, monster_y = monster_start
 clock = pygame.time.Clock()
+monster_hp = MONSTER_MAX_HP
+shift_lock = False
+
 running = True
 dt = 0
 camera_x = 0
@@ -23,13 +25,11 @@ animation_timer = 0
 image_index = 0
 facing_left = False
 monster_facing_left = False
-monster_hp = MONSTER_MAX_HP
-shift_lock = False
-
-player_hp = PLAYER_MAX_HP
 invulnerability_timer = 1
 attack_timer = 0
 attack_cooldown = 0
+player_hp = PLAYER_MAX_HP
+
 
 player = pygame.Rect(player_x,player_y,32,32)
 monster = pygame.Rect(monster_x,monster_y,32,32)
