@@ -20,7 +20,7 @@ heart_full = pygame.transform.scale(pygame.image.load("assets/sprites/knight/ui_
 heart_half = pygame.transform.scale(pygame.image.load("assets/sprites/knight/ui_heart_half.png").convert_alpha(),(28,28))
 heart_empty = pygame.transform.scale(pygame.image.load("assets/sprites/knight/ui_heart_empty.png").convert_alpha(),(28,28))
 
-sword = pygame.transform.scale(pygame.image.load("assets/sprites/sword/weapon_anime_sword.png").convert_alpha(),(20,44))
+sword = pygame.transform.scale(pygame.image.load("assets/sprites/sword/weapon_anime_sword.png").convert_alpha(),(26,58))
 
 def draw_player_hearts(screen, hp, max_hp):
     total_hearts = max_hp // 2
@@ -29,7 +29,7 @@ def draw_player_hearts(screen, hp, max_hp):
         y = 18
         heart_hp =  hp - i * 2
 
-        if heart_hp > 2:
+        if heart_hp >= 2:
             screen.blit(heart_full,(x,y))
         elif heart_hp == 1:
             screen.blit(heart_half,(x,y))
@@ -38,20 +38,20 @@ def draw_player_hearts(screen, hp, max_hp):
 
 def get_sword_hitbox(player,facing_left):
     if facing_left:
-        return pygame.Rect(player.left - 42, player.top - 4,42,40)
-    return pygame.Rect(player.right, player.top - 4, 42,40)
+        return pygame.Rect(player.left - 64, player.top - 10,68,52)
+    return pygame.Rect(player.right - 4, player.top - 10, 68,52)
 
 def draw_sword(screen,player,facing_left,attack_timer,camera_x,camera_y):
     image = pygame.transform.flip(sword,True,False) if facing_left else sword
 
     if attack_timer > 0:
-        angle = -60 if attack_timer > 0.08 else -100
-        offset_x = 24
+        angle = -65 if attack_timer > 0.08 else -105
+        offset_x = 32
         offset_y = 2
     else:
         angle = -22
-        offset_x = 12
-        offset_y = -2
+        offset_x = 14
+        offset_y = -4
     if facing_left:
         angle = -angle
         offset_x = -offset_x

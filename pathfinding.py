@@ -33,7 +33,7 @@ def pathfind(monster,monster_x,monster_y,player,dt ):
                 monster.x = int(monster_x)
 
         #Y-axis shi
-        monster_y  += direction.y * 160 * dt
+        monster_y  += direction.y * 80 * dt
         monster.y = int(monster_y)
         for hitbox in wall_hitboxes:
             if monster.colliderect(hitbox):

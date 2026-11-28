@@ -9,8 +9,8 @@ from player import idle_animation_knight,run_animation_knight,PLAYER_MAX_HP,draw
 from monster import idle_animation_monster, run_animation_monster,draw_monster_hp,MONSTER_MAX_HP
 from pathfinding import pathfind
 
-font_big = pygame.font.SysFont(None,64)
-font_small = pygame.font.SysFont(None,30)
+font_big = pygame.font.Font(None,64)
+font_small = pygame.font.Font(None,30)
 
 player_x,player_y = player_start
 monster_x, monster_y = monster_start
@@ -24,9 +24,10 @@ image_index = 0
 facing_left = False
 monster_facing_left = False
 monster_hp = MONSTER_MAX_HP
+shift_lock = False
 
 player_hp = PLAYER_MAX_HP
-invulnerability_timer = 0
+invulnerability_timer = 1
 attack_timer = 0
 attack_cooldown = 0
 
@@ -47,7 +48,16 @@ while running:
                 sword_rect = get_sword_hitbox(player,facing_left)
                 if monster_hp > 0 and sword_rect.colliderect(monster):
                     monster_hp = max(0,monster_hp - 25)
-                
+
+                    push = -24 if facing_left else 24
+                    test_rect = monster.move(push,0)
+                    if not any(test_rect.colliderect(w) for w in wall_hitboxes):
+                        monster_x += push
+                        monster.x = int(monster_x)
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_LSHIFT:
+                shift_lock = not shift_lock
+
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_r:
                 player_x,player_y = player_start
@@ -56,7 +66,7 @@ while running:
                 monster.topleft = (int(monster_x), int(monster_y))
                 player_hp = PLAYER_MAX_HP
                 monster_hp = MONSTER_MAX_HP
-                invulnerability_timer = 0
+                invulnerability_timer = 1.0
                 attack_timer = 0
 
  
@@ -81,10 +91,12 @@ while running:
         #X-axis stuff
         if keys[pygame.K_d]:
             player_x += 300 * dt
-            facing_left = False
+            if not shift_lock:
+                facing_left = False
         if keys[pygame.K_a]:
-            facing_left = True
             player_x -= 300 * dt
+            if not shift_lock:
+                facing_left = True
 
         player.x = int(player_x)
 
@@ -111,7 +123,7 @@ while running:
 
 
         monster_x,monster_y = pathfind(monster,monster_x,monster_y,player,dt)
-        if monster_hp > 0 and invulnerability_timer <= 0 and player.inflate(20,20).colliderect(monster):
+        if monster_hp > 0 and invulnerability_timer <= 0 and player.inflate(6,6).colliderect(monster):
             player_hp = max(0,player_hp - 1)
             invulnerability_timer = 1.0
 
@@ -172,19 +184,19 @@ while running:
         draw_sword(screen, player, facing_left, attack_timer, camera_x, camera_y)
         draw_player_hearts(screen, player_hp, PLAYER_MAX_HP)
 
-        if game_over:
-            overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
-            overlay.fill((0, 0, 0, 150))
-            screen.blit(overlay, (0, 0))
+    if game_over:
+        overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 150))
+        screen.blit(overlay, (0, 0))
 
-            title_text = "VICTORY!" if monster_hp <= 0 else "GAME OVER"
-            title_color = (90, 230, 120) if monster_hp <= 0 else (235, 70, 70)
+        title_text = "VICTORY!" if monster_hp <= 0 else "GAME OVER"
+        title_color = (90, 230, 120) if monster_hp <= 0 else (235, 70, 70)
 
-            title_surf = font_big.render(title_text, True, title_color)
-            sub_surf = font_small.render("Press R to play again  |  ESC to quit", True, (240, 240, 240))
+        title_surf = font_big.render(title_text, True, title_color)
+        sub_surf = font_small.render("Press R to play again  |  ESC to quit", True, (240, 240, 240))
 
-            screen.blit(title_surf, title_surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 20)))
-            screen.blit(sub_surf, sub_surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 25)))
+        screen.blit(title_surf, title_surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 20)))
+        screen.blit(sub_surf, sub_surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 25)))
 
     
 
