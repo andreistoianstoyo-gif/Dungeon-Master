@@ -7,6 +7,7 @@ screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.FULLSCREEN | pygame.SCALE
 from level1 import level_walls,level_floors,player_start,wall_hitboxes,MAP_WIDTH,MAP_HEIGHT,monster_start
 from player import idle_animation_knight,run_animation_knight
 from monster import idle_animation_monster, run_animation_monster
+from pathfinding import pathfind
 player_x,player_y = player_start
 monster_x, monster_y = monster_start
 clock = pygame.time.Clock()
@@ -17,6 +18,7 @@ camera_y = 0
 animation_timer = 0
 image_index = 0
 facing_left = False
+monster_facing_left = False
 
 player = pygame.Rect(player_x,player_y,32,32)
 monster = pygame.Rect(monster_x,monster_y,32,32)
@@ -56,7 +58,6 @@ while running:
             player_x = old_x
             player.x = int(player_x)
     
-
     #Y-axis stuffs
     if keys[pygame.K_w]:
         player_y -= 300 * dt
@@ -71,7 +72,9 @@ while running:
             player_y = old_y
             player.y = int(player_y)
 
+    
 
+    monster_x,monster_y = pathfind(monster,monster_x,monster_y,player,dt)
     
     animation_timer += dt
     if animation_timer >= 0.15:
@@ -88,14 +91,20 @@ while running:
     elif monster_x == old_monster_x or monster_y == old_monster_y:
         current_list_1 = idle_animation_monster
 
+    if player.centerx < monster.centerx + 5:
+        monster_facing_left = True
+    elif player.centery > monster.centery + 5:
+        monster_facing_left = False
+
+
     player_current_image = current_list[image_index]
     monster_current_image = current_list_1[image_index]
 
     if facing_left:
         player_current_image = pygame.transform.flip(player_current_image,True,False)
-        
+    if monster_facing_left:
+        monster_current_image = pygame.transform.flip(monster_current_image,True,False)
     
-
     target_x = player.centerx - WIDTH // 2
     target_y =  player.centery - HEIGHT // 2
     camera_x += (target_x - camera_x) * 8 * dt
@@ -112,6 +121,7 @@ while running:
     player_image_rect = player_current_image.get_rect(midbottom = player.midbottom)
     monster_image_rect = monster_current_image.get_rect(midbottom = monster.midbottom)
 
+    
 
     screen.blit(monster_current_image,monster_image_rect.move(-camera_x,-camera_y))
     screen.blit(player_current_image,player_image_rect.move(-camera_x,-camera_y))
