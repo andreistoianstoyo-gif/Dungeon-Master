@@ -3,17 +3,20 @@ import random
 TILE_SIZE = 48
 
 LEVEL_MAP = [
-    "ATTTTD",
-    "1WWCW2",
-    "L....R",
-    "L.P..R",
-    "L....R",
-    "3TTTT4",
-    "QWWWWZ",
+    "ATTTTTTTTTTTTTTTTD",
+    "1WWHWWWWWHWWWWWWWH2",
+    "L.................R",
+    "L.P...............R",
+    "L.................R",
+    "L.................R",
+    "L.................R",
+    "L.................R",
+    "3TTTTTTTTTTTTTTTTT4",
+    "QWWWWWWWWWWWWWWWWWZ",
 ]
 WALL_TILES = {
     "W":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_mid.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
-    "C":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_hole_1.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
+    "H":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_hole_1.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
     "A":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_top_left.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
     "D":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_top_right.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
     "T":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_top_mid.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
@@ -48,12 +51,9 @@ left_box = WALL_TILES["L"].get_bounding_rect()
 right_box = WALL_TILES["R"].get_bounding_rect()
 tile_box = WALL_TILES["T"].get_bounding_rect()
 wall_box = WALL_TILES["W"].get_bounding_rect()
-bottom_right_box = WALL_TILES["4"].get_bounding_rect()
-bottom_left_box = WALL_TILES["3"].get_bounding_rect()
-top_right_box = WALL_TILES["2"].get_bounding_rect()
-top_left_box = WALL_TILES["1"].get_bounding_rect()
-    
 
+MAP_WIDTH = len(LEVEL_MAP[0]) * TILE_SIZE
+MAP_HEIGHT = len(LEVEL_MAP) * TILE_SIZE
 
 for row_index,row in enumerate(LEVEL_MAP):
     y = row_index * TILE_SIZE
@@ -69,7 +69,7 @@ for row_index,row in enumerate(LEVEL_MAP):
                 wall_hitboxes.append(right_box.move(x,y))
             if col == ("T"):
                 wall_hitboxes.append(tile_box.move(x,y))
-            if col in ("W","C"):
+            if col in ("W","H","Z","Q"):
                 wall_hitboxes.append(wall_box.move(x,y))
             if col == "4":
                 wall_hitboxes.append(right_box.move(x,y))

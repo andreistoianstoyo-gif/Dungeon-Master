@@ -1,10 +1,10 @@
 import pygame
 
 pygame.init()
-HEIGHT = 720
-WIDTH = 1280
-screen = pygame.display.set_mode((WIDTH,HEIGHT))
-from level1 import level_walls,level_floors,player_start,wall_hitboxes
+HEIGHT = 360
+WIDTH = 640
+screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.FULLSCREEN | pygame.SCALED)
+from level1 import level_walls,level_floors,player_start,wall_hitboxes,MAP_WIDTH,MAP_HEIGHT
 from player import idle_animation_knight,run_animation_knight
 player_x,player_y = player_start
 clock = pygame.time.Clock()
@@ -32,14 +32,6 @@ while running:
     #escape the program
     if keys[pygame.K_ESCAPE]:
         running = False
-
-    #map generation (drawing)
-    for floor_rect,floor_image in level_floors:
-        screen.blit(floor_image,floor_rect)
-    for wall_rect, wall_image in level_walls:
-        screen.blit(wall_image,wall_rect)
-        
-    
 
 
     #X-axis stuff
@@ -73,6 +65,7 @@ while running:
             player_y = old_y
             player.y = int(player_y)
 
+
     
     animation_timer += dt
     if animation_timer >= 0.15:
@@ -89,8 +82,22 @@ while running:
     if facing_left:
         current_image = pygame.transform.flip(current_image,True,False)
 
+    
+
+    target_x = player.centerx - WIDTH // 2
+    target_y =  player.centery - HEIGHT // 2
+    camera_x = pygame.math.clamp(target_x, 0, max(0, MAP_WIDTH - WIDTH))
+    camera_y = pygame.math.clamp(target_y, 0, max(0, MAP_HEIGHT - HEIGHT))
+
+     #map generation (drawing)
+    for floor_rect,floor_image in level_floors:
+        screen.blit(floor_image,floor_rect.move(-camera_x,- camera_y))
+    for wall_rect, wall_image in level_walls:
+        screen.blit(wall_image,wall_rect.move(-camera_x,- camera_y))
+
     image_rect = current_image.get_rect(midbottom = player.midbottom)
-    screen.blit(current_image,image_rect)
+
+    screen.blit(current_image,image_rect.move(-camera_x,-camera_y))
 
 
     
