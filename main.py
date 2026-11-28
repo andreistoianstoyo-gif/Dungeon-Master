@@ -69,7 +69,13 @@ while running:
                 invulnerability_timer = 1.0
                 attack_timer = 0
 
- 
+    if shift_lock:
+        shift_text = "SHIFT LOCK ON"
+    else:
+        shift_text = "SHIFT LOCK OFF"
+
+    shift_surface = font_small.render(shift_text,True,"white")
+    
     screen.fill((34,34,34))
     
     keys = pygame.key.get_pressed()
@@ -184,6 +190,7 @@ while running:
         draw_sword(screen, player, facing_left, attack_timer, camera_x, camera_y)
         draw_player_hearts(screen, player_hp, PLAYER_MAX_HP)
 
+        screen.blit(shift_surface,(20,500,100,100))
     if game_over:
         overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 150))
@@ -197,6 +204,7 @@ while running:
 
         screen.blit(title_surf, title_surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 20)))
         screen.blit(sub_surf, sub_surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 25)))
+        
 
     
 

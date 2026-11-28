@@ -3,16 +3,19 @@ import random
 TILE_SIZE = 48
 
 LEVEL_MAP = [
-    "ATTTTTTTTTTTTTTTTTD",
-    "1WWHWWWWWHWWWWWWWH2",
-    "L.................R",
-    "L.P...............R",
-    "L.................R",
-    "L.............M...R",
-    "L.................R",
-    "L.................R",
-    "3TTTTTTTTTTTTTTTTT4",
-    "QWWWWWWWWWWWWWWWWWZ",
+    "ATTTTTTTTTTTTTTTTTTTTTTTTD",
+    "1WWHWWWWWHWWWWWWWHWWWWWWH2",
+    "L........................R",
+    "L.P......................R",
+    "L........................R",
+    "L........................R",
+    "L........................R",
+    "L........................R",
+    "L.............M..........R",
+    "L........................R",
+    "L........................R",
+    "3TTTTTTTTTTTTTTTTTTTTTTTT4",
+    "QWWWWWWWWWWWWWWWWWWWWWWWWZ",
 ]
 WALL_TILES = {
     "W":  pygame.transform.scale(pygame.image.load("assets/background/walls/wall_mid.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
