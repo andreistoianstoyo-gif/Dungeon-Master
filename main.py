@@ -1,12 +1,14 @@
 import pygame
 
 pygame.init()
-HEIGHT = 360
-WIDTH = 640
+HEIGHT = 540
+WIDTH = 960
 screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.FULLSCREEN | pygame.SCALED)
-from level1 import level_walls,level_floors,player_start,wall_hitboxes,MAP_WIDTH,MAP_HEIGHT
+from level1 import level_walls,level_floors,player_start,wall_hitboxes,MAP_WIDTH,MAP_HEIGHT,monster_start
 from player import idle_animation_knight,run_animation_knight
+from monster import idle_animation_monster, run_animation_monster
 player_x,player_y = player_start
+monster_x, monster_y = monster_start
 clock = pygame.time.Clock()
 running = True
 dt = 0
@@ -17,7 +19,7 @@ image_index = 0
 facing_left = False
 
 player = pygame.Rect(player_x,player_y,32,32)
-
+monster = pygame.Rect(monster_x,monster_y,32,32)
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -29,6 +31,8 @@ while running:
     keys = pygame.key.get_pressed()
     old_x = player_x
     old_y = player_y
+    old_monster_x = monster_x
+    old_monster_y = monster_y
     
 
     #escape the program
@@ -79,19 +83,25 @@ while running:
     elif player_x == old_x or player_y == old_y:
         current_list = idle_animation_knight
 
-    current_image = current_list[image_index]
+    if monster_x != old_monster_x or monster_y != old_monster_y:
+        current_list_1 = run_animation_monster
+    elif monster_x == old_monster_x or monster_y == old_monster_y:
+        current_list_1 = idle_animation_monster
+
+    player_current_image = current_list[image_index]
+    monster_current_image = current_list_1[image_index]
 
     if facing_left:
-        current_image = pygame.transform.flip(current_image,True,False)
-
+        player_current_image = pygame.transform.flip(player_current_image,True,False)
+        
     
 
     target_x = player.centerx - WIDTH // 2
     target_y =  player.centery - HEIGHT // 2
     camera_x += (target_x - camera_x) * 8 * dt
-    camera_y -= (target_y - camera_y) * 8 * dt
-    camera_x = pygame.math.clamp(target_x, 0, max(0, MAP_WIDTH - WIDTH))
-    camera_y = pygame.math.clamp(target_y, 0, max(0, MAP_HEIGHT - HEIGHT))
+    camera_y += (target_y - camera_y) * 8 * dt
+    camera_x = pygame.math.clamp(camera_x, 0, max(0, MAP_WIDTH - WIDTH))
+    camera_y = pygame.math.clamp(camera_y, 0, max(0, MAP_HEIGHT - HEIGHT))
 
      #map generation (drawing)
     for floor_rect,floor_image in level_floors:
@@ -99,9 +109,13 @@ while running:
     for wall_rect, wall_image in level_walls:
         screen.blit(wall_image,wall_rect.move(-camera_x,- camera_y))
 
-    image_rect = current_image.get_rect(midbottom = player.midbottom)
+    player_image_rect = player_current_image.get_rect(midbottom = player.midbottom)
+    monster_image_rect = monster_current_image.get_rect(midbottom = monster.midbottom)
 
-    screen.blit(current_image,image_rect.move(-camera_x,-camera_y))
+
+    screen.blit(monster_current_image,monster_image_rect.move(-camera_x,-camera_y))
+    screen.blit(player_current_image,player_image_rect.move(-camera_x,-camera_y))
+    
 
 
     

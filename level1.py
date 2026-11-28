@@ -3,12 +3,12 @@ import random
 TILE_SIZE = 48
 
 LEVEL_MAP = [
-    "ATTTTTTTTTTTTTTTTD",
+    "ATTTTTTTTTTTTTTTTTD",
     "1WWHWWWWWHWWWWWWWH2",
     "L.................R",
     "L.P...............R",
     "L.................R",
-    "L.................R",
+    "L.............M...R",
     "L.................R",
     "L.................R",
     "3TTTTTTTTTTTTTTTTT4",
@@ -52,11 +52,13 @@ right_box = WALL_TILES["R"].get_bounding_rect()
 tile_box = WALL_TILES["T"].get_bounding_rect()
 wall_box = WALL_TILES["W"].get_bounding_rect()
 
+TOP_OFFSET = TILE_SIZE - tile_box.height
+
 MAP_WIDTH = len(LEVEL_MAP[0]) * TILE_SIZE
-MAP_HEIGHT = len(LEVEL_MAP) * TILE_SIZE
+MAP_HEIGHT = len(LEVEL_MAP) * TILE_SIZE - TOP_OFFSET
 
 for row_index,row in enumerate(LEVEL_MAP):
-    y = row_index * TILE_SIZE
+    y = row_index * TILE_SIZE - TOP_OFFSET
     for col_index,col in enumerate(row):
         x = col_index * TILE_SIZE 
         if col in WALL_TILES:
@@ -95,4 +97,6 @@ for row_index,row in enumerate(LEVEL_MAP):
             level_floors.append((floor,floor_image))
         if col == "P":
             player_start = (x,y)
+        if col == "M":
+            monster_start = (x,y)
 
