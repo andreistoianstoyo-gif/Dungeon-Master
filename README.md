@@ -1,6 +1,7 @@
 # Dungeon Master (`v0.1 — Playable Alpha`)
 
-A 2D Dungeon Game.
+# Description
+A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 
 # NOTE
 - This is the initial playable alpha (`v0.1`) focusing on core movement, melee combat, and enemy AI mechanics. More levels and enemies are planned in the roadmap below.
