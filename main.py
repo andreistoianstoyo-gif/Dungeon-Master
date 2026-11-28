@@ -10,6 +10,8 @@ player_x,player_y = player_start
 clock = pygame.time.Clock()
 running = True
 dt = 0
+camera_x = 0
+camera_y = 0
 animation_timer = 0
 image_index = 0
 facing_left = False
@@ -86,6 +88,8 @@ while running:
 
     target_x = player.centerx - WIDTH // 2
     target_y =  player.centery - HEIGHT // 2
+    camera_x += (target_x - camera_x) * 8 * dt
+    camera_y -= (target_y - camera_y) * 8 * dt
     camera_x = pygame.math.clamp(target_x, 0, max(0, MAP_WIDTH - WIDTH))
     camera_y = pygame.math.clamp(target_y, 0, max(0, MAP_HEIGHT - HEIGHT))
 
