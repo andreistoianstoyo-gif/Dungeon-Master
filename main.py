@@ -4,11 +4,15 @@ pygame.init()
 HEIGHT = 720
 WIDTH = 1280
 screen = pygame.display.set_mode((WIDTH,HEIGHT))
-from level1 import level_walls,level_floors,player_start,idle_animation_knight
+from level1 import level_walls,level_floors,player_start
+from player import idle_animation_knight,run_animation_knight
 player_x,player_y = player_start
 clock = pygame.time.Clock()
 running = True
 dt = 0
+animation_timer = 0
+image_index = 0
+facing_left = False
 
 player = pygame.Rect(player_x,player_y,32,32)
 
@@ -23,7 +27,7 @@ while running:
     keys = pygame.key.get_pressed()
     old_x = player_x
     old_y = player_y
-
+    
 
     #escape the program
     if keys[pygame.K_ESCAPE]:
@@ -39,7 +43,9 @@ while running:
     #X-axis stuff
     if keys[pygame.K_d]:
         player_x += 300 * dt
+        facing_left = False
     if keys[pygame.K_a]:
+        facing_left = True
         player_x -= 300 * dt
 
     player.x = int(player_x)
@@ -65,11 +71,25 @@ while running:
             player.y = int(player_y)
 
     
+    animation_timer += dt
+    if animation_timer >= 0.15:
+        animation_timer = 0
+        image_index = (image_index + 1) % len(idle_animation_knight)
+
+    if player.x != old_x:
+        current_list = run_animation_knight
+    if player_x == old_x:
+        current_list = idle_animation_knight
+
+    current_image = current_list[image_index]
+
+    if facing_left:
+        current_image = pygame.transform.flip(current_image,True,False)
+
+    image_rect = current_image.get_rect(midbottom = player.midbottom)
+    screen.blit(current_image,image_rect)
 
 
-    pygame.draw.rect(screen,"red",player)
-    for knight_image in idle_animation_knight:
-        screen.blit(knight_image,(0,0))
     
     pygame.display.flip()
     dt = clock.tick (60)/1000
