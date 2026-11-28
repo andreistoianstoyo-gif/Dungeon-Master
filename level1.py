@@ -3,18 +3,26 @@ import random
 TILE_SIZE = 48
 
 LEVEL_MAP = [
-    "WWWWWWWWWWWWWWWWWWWWWWWW",
-    "W......................W",
-    "W......................W",
-    "W......................W",
-    "W...P..................W",
-    "W......................W",
-    "W......................W",
-    "W......................W",
-    "WWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWUWWWWWWWWWWWWW",
+    "EL........................ER",
+    "EL........................ER",
+    "EL........................ER",
+    "EL..P.....................ER",
+    "EL........................ER",
+    "EL........................ER",
+    "EL........................ER",
+    "EL........................ER",
+    "EL........................ER",
+    "EL........................ER",
+    "EBLWWWWWWWWWWWWWWWWWWWWWWWWEBR",
+]
+
+upper_wall_images = [
 
 ]
+
 wall_images = [
+    pygame.transform.scale(pygame.image.load("assets/background/wall_mid.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
     pygame.transform.scale(pygame.image.load("assets/background/wall_mid.png").convert_alpha(),(TILE_SIZE,TILE_SIZE)),
 ]
 
@@ -44,6 +52,8 @@ for row_index,row in enumerate(LEVEL_MAP):
             wall_image = random.choices(wall_images,weights=[100])[0]
             wall = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
             level_walls.append((wall,wall_image))
+        if col == "UW":
+            wall_image = 
         if col == "." or col == "P":
             floor_image = random.choices(floor_images,weights=[70,5,5,5,5,4,3,3])[0]
             floor = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)

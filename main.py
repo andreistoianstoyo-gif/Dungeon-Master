@@ -76,9 +76,9 @@ while running:
         animation_timer = 0
         image_index = (image_index + 1) % len(idle_animation_knight)
 
-    if player.x != old_x:
+    if player_x != old_x or player_y != old_y:
         current_list = run_animation_knight
-    if player_x == old_x:
+    elif player_x == old_x or player_y == old_y:
         current_list = idle_animation_knight
 
     current_image = current_list[image_index]
