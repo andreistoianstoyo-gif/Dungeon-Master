@@ -29,7 +29,7 @@ class AssetManager:
         return frames
 
     def load_fonts(self):
-        self.fonts["big"] = pygame.font.Font(None,64)
+        self.fonts["big"] = pygame.font.Font("assets/fonts/Jacquard24-Regular.ttf",72)
         self.fonts["small"] = pygame.font.Font(None,30)
 
     def load_sprites(self):
