@@ -9,6 +9,7 @@ class Level:
         self.assets =  assets
         self.wall_tiles = self.assets.images["walls"]
         self.floor_images =  self.assets.images["floors"]
+        self.portal.pos = 0
 
         self.walls = []
         self.floors = []
@@ -66,6 +67,8 @@ class Level:
                     if col == "1":
                         self.wall_hitboxes.append(left_box.move(x,y))
                         self.wall_hitboxes.append(tile_box.move(x,y))
+                    if col == "E":
+                        self.portal.pos = (x,y)
 
                 if row_index == 0:
                     if col == "":
