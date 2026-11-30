@@ -6,15 +6,29 @@ from world.camera import Camera
 from entities.player import Player
 from entities.weapon import Weapon
 from entities.enemy import Enemy
+import os
+from world.portal import Portal
 
 
 class DungeonState(BaseState):
-    def __init__(self,game):
+    def __init__(self,game,level_num = 1,player = None):
         super().__init__(game)
         self.level = Level("data/level_1.json",self.game.assets)
         start_x, start_y = self.level.player_start
+        if player is None:
+            self.player = Player(start_x, start_y,self.game.assets)
+        else:
+            self.player = player
+            self.player_pos = pygame.math.Vector2(start_x,start_y)
+            self.player.rect.topleft = (start_x,start_y)
+
+        self.portal = Portal(*self.level.portal_pos) if self.level.portal_pos else None
+        self.dungeon_complete = False
+
         self.player = Player(start_x,start_y, self.game.assets)
         self.camera = Camera(self.level.width, self.level.height)
+        self.level_num = level_num
+        self.level = Level(f"data/level_{level_num}.json",self.game.assets)
 
         self.enemies = pygame.sprite.Group()
         for spawn_x,spawn_y in self.level.monster_spawns:
@@ -50,7 +64,7 @@ class DungeonState(BaseState):
 
 
     def update(self,dt):
-        game_over = self.player.hp <= 0 or len(self.enemies) == 0
+        game_over = self.player.hp <= 0 or self.dungeon_complete
         if game_over:
             return
 
@@ -70,9 +84,23 @@ class DungeonState(BaseState):
             if self.player.rect.inflate(6,6).colliderect(enemy.rect):
                 self.player.take_damage(enemy.damage)
 
+        if self.portal:
+            self.portal.update(dt)
+            if len(self.enemies) == 0:
+                self.portal.is_active = True
+
+            if self.portal.is_active and self.player.rect.colliderect(self.portal.rect):
+                next_level = self.level_num + 1
+                if os.path.exists(f"data/level_{next_level}.json"):
+                    self.game.state = DungeonState(self.game,next_level,self.player)
+                else:
+                    self.dungeon_complete = True
+
     def draw(self,screen):
         screen.fill((34,34,34))
         self.level.draw(screen,self.camera.x,self.camera.y)
+        if self.portal:
+            self.portal.draw(screen,self.camera.x,self.camera.y)
 
         for enemy in self.enemies:
             enemy.draw(screen,self.camera.x,self.camera.y)
@@ -81,12 +109,12 @@ class DungeonState(BaseState):
         self.weapon.draw(screen,self.player.rect,self.player.facing_left,self.camera.x,self.camera.y)
         self.player.draw_player_hearts(screen)
 
-        won = len(self.enemies) == 0
+        won = self.dungeon_complete == 0
         title = "ROOM CLEARED" if won else "GAME OVER"
         colour = (90,230,120) if won else (235,70,70)
 
         title_surface = self.game.assets.fonts["big"].render(title,False,colour)
         subtitle_surface = self.game.assets.fonts["small"].render("Press R to restart | ESC to return to Lobby", True, "white")
-        if self.player.hp <= 0 or len(self.enemies) == 0:
+        if self.player.hp <= 0 or self.dungeon_complete:
             screen.blit(title_surface, title_surface.get_rect(center = (WIDTH // 2, HEIGHT // 2 - 25)))
             screen.blit(subtitle_surface, subtitle_surface.get_rect(center = (WIDTH // 2, HEIGHT // 2 + 25)))
