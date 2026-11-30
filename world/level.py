@@ -1,0 +1,84 @@
+import pygame
+import json
+from settings import HEIGHT,WIDTH, TILE_SIZE
+import random
+
+class Level:
+
+    def __init__(self,json_path, assets):
+        self.assets =  assets
+        self.wall_tiles = self.assets.images["walls"]
+        self.floors_images =  self.assets.images["floors"]
+
+        self.walls = []
+        self.floors = []
+        self.wall_hitboxes = []
+        self.player_start = (0,0)
+        self.monster_spawns = []
+
+        self.width = WIDTH
+        self.height =  HEIGHT
+        
+        self.load_from_json(json_path)
+
+    def load_from_json(self, json_path):
+        with open(json_path, "r") as file:
+            data = json.load(file)
+        level_map = data["map"]
+
+        left_box = self.wall_tiles["L"].get_bounding_rect()
+        right_box = self.wall_tiles["R"].get_bounding_rect()
+        tile_box = self.wall_tiles["T"].get_bounding_rect()
+        wall_box = self.wall_tiles["W"].get_bounding_rect()
+
+        top_offset =  TILE_SIZE -  tile_box.height
+
+        self.width = len (level_map[0]) * TILE_SIZE
+        self.height =  len(level_map[1]) * TILE_SIZE - top_offset
+
+        for row_index,row in enumerate(level_map):
+            y = row_index * TILE_SIZE - top_offset
+            for col_index,col in enumerate(row):
+                x = col_index * TILE_SIZE
+
+                if col in self.wall_tiles:
+                    wall_image = self.wall_tiles[0]
+                    wall_rect = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
+                    self.walls.append((wall_rect,wall_image))
+
+                    if col == "L":
+                        self.wall_hitboxes.append(left_box.move(x,y))
+                    if col == "R":
+                        self.wall_hitboxes.append(right_box.move(x,y))
+                    if col == "T":
+                        self.wall_hitboxes.append(tile_box.move(x,y))
+                    if col in ("W","H","Z","Q"):
+                        self.wall_hitboxes.append(wall_box.move(x,y))
+                    if col == "4":
+                        self.wall_hitboxes.append(right_box.move(x,y))
+                        self.wall_hitboxes.append(tile_box.move(x,y))
+                    if col == "3":
+                        self.wall_hitboxes.append(left_box.move(x,y))
+                        self.wall_hitboxes.append(tile_box.move(x,y))
+                    if col == "4":
+                        self.wall_hitboxes.append(right_box.move(x,y))
+                        self.wall_hitboxes.append(tile_box.move(x,y))
+                    if col == "4":
+                        self.wall_hitboxes.append(left_box.move(x,y))
+                        self.wall_hitboxes.append(tile_box.move(x,y))
+
+                if row_index == 0:
+                    if col == "":
+                        floor_image = random.choices(floor_image,weights=[70,5,5,5,5,4,3,3])[0]
+                        floor = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
+                        self.floors.append((floor,floor_image))
+                else:
+                    floor_image = random.choices(floor_image,weights=[70,5,5,5,5,4,3,3])[0]
+                    floor = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
+                    self.floors.append((floor,floor_image))
+                if col == "P":
+                    self.player_start = (x,y)
+                if col == "M":
+                    self.monster_spawns.append((x,y))
+
+    def
