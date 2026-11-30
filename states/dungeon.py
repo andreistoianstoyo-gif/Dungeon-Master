@@ -14,7 +14,12 @@ class DungeonState(BaseState):
         start_x, start_y = self.level.player_start
         self.player = Player(start_x,start_y, self.game.assets)
         self.camera = Camera(self.level.width, self.level.height)
-        self.weapon = Weapon()
+        #anime_sword
+        self.damage = 50
+        self.knockback = 30
+        self.cooldown = 0.5
+        self.reach = 100
+        self.weapon = Weapon(self.game.assets.images["sword"],self.damage,self.knockback,self.cooldown,self.reach)
 
     def handle_events(self,events):
         from states.lobby import LobbyState
@@ -23,14 +28,19 @@ class DungeonState(BaseState):
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.game.state = LobbyState(self.game)
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                self.weapon.attack()
 
     def update(self,dt):
         self.player.update(dt,self.level.wall_hitboxes)
+        self.weapon.update(dt)
         self.camera.update(dt,self.player.rect)
+
     def draw(self,screen):
         screen.fill((34,34,34))
         self.level.draw(screen,self.camera.x,self.camera.y)
         self.player.draw(screen,self.camera.x,self.camera.y)
+        self.weapon.draw(screen,self.player.rect,self.player.facing_left,self.camera.x,self.camera.y)
         self.player.draw_player_hearts(screen)
         text_surface = self.game.assets.fonts["big"].render("DUNGEON - press ESC", True, "white")
         text_rect = text_surface.get_rect(center = (WIDTH // 2, HEIGHT // 2))
