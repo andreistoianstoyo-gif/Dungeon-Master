@@ -12,8 +12,8 @@ class Camera:
         target_x =  target_rect.centerx - WIDTH // 2
         target_y = target_rect.centery - HEIGHT // 2
 
-        self.x += (target_rect - self.x) * 8 * dt
-        self.y += (target_rect - self.y) * 8 * dt
+        self.x += (target_x - self.x) * 8 * dt
+        self.y += (target_y - self.y) * 8 * dt
 
         self.x = pygame.math.clamp(self.x,0,max(0,self.map_width - WIDTH))
         self.y = pygame.math.clamp(self.y,0,max(0,self.map_height - HEIGHT))

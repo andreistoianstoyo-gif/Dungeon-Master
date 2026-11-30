@@ -11,7 +11,7 @@ class Player(pygame.sprite.Sprite):
         self.heart_half = self.assets.images["heart_half"]
         self.heart_empty =  self.assets.images["heart_empty"]
 
-        self.image = self.idle_frames
+        self.image = self.idle_frames[0]
         self.rect =  pygame.Rect(x,y,32,32)
 
         self.pos = pygame.math.Vector2(x,y)
@@ -65,7 +65,7 @@ class Player(pygame.sprite.Sprite):
         #Y-things
         old_y = self.pos.y
         self.pos.y += direction.y * self.speed * dt
-        self.rect.y = int(self.rect.y)
+        self.rect.y = int(self.pos.y)
         for hitbox in wall_hitboxes:
             if self.rect.colliderect(hitbox):
                 self.pos.y = old_y
@@ -80,7 +80,7 @@ class Player(pygame.sprite.Sprite):
             or pygame.key.get_pressed()[pygame.K_d]
         )
         self.move(dt,wall_hitboxes)
-        self.animate = (dt,is_moving)
+        self.animate(dt,is_moving)
 
     def animate(self,dt,is_moving):
         frames = self.run_frames if is_moving else self.idle_frames
@@ -96,9 +96,21 @@ class Player(pygame.sprite.Sprite):
 
         self.image = current_frame
 
-        
+    def draw_player_hearts(self,screen):
+        total_hearts = self.max_hp // 2
+        for i in range(total_hearts):
+            x = 20 + i * 32
+            y = 18
+            heart_hp =  self.hp - i * 2
+
+            if heart_hp >= 2:
+                screen.blit(self.heart_full,(x,y))
+            elif heart_hp == 1:
+                screen.blit(self.heart_half,(x,y))
+            else:
+                screen.blit(self.heart_empty,(x,y))   
 
     def draw(self,screen,camera_x,camera_y):
-        image_rect = self.iamge.get_rect(midbottom = self.rect.midbottom)
+        image_rect = self.image.get_rect(midbottom = self.rect.midbottom)
         if self.invulnerability_timer <= 0 or int(self.invulnerability_timer * 15) % 2 == 0:
             screen.blit(self.image,image_rect.move(-camera_x,-camera_y))
