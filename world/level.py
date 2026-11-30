@@ -8,7 +8,7 @@ class Level:
     def __init__(self,json_path, assets):
         self.assets =  assets
         self.wall_tiles = self.assets.images["walls"]
-        self.floors_images =  self.assets.images["floors"]
+        self.floor_images =  self.assets.images["floors"]
 
         self.walls = []
         self.floors = []
@@ -34,7 +34,7 @@ class Level:
         top_offset =  TILE_SIZE -  tile_box.height
 
         self.width = len (level_map[0]) * TILE_SIZE
-        self.height =  len(level_map[1]) * TILE_SIZE - top_offset
+        self.height =  len(level_map) * TILE_SIZE - top_offset
 
         for row_index,row in enumerate(level_map):
             y = row_index * TILE_SIZE - top_offset
@@ -42,7 +42,7 @@ class Level:
                 x = col_index * TILE_SIZE
 
                 if col in self.wall_tiles:
-                    wall_image = self.wall_tiles[0]
+                    wall_image = self.wall_tiles[col]
                     wall_rect = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
                     self.walls.append((wall_rect,wall_image))
 
@@ -60,20 +60,20 @@ class Level:
                     if col == "3":
                         self.wall_hitboxes.append(left_box.move(x,y))
                         self.wall_hitboxes.append(tile_box.move(x,y))
-                    if col == "4":
+                    if col == "2":
                         self.wall_hitboxes.append(right_box.move(x,y))
                         self.wall_hitboxes.append(tile_box.move(x,y))
-                    if col == "4":
+                    if col == "1":
                         self.wall_hitboxes.append(left_box.move(x,y))
                         self.wall_hitboxes.append(tile_box.move(x,y))
 
                 if row_index == 0:
                     if col == "":
-                        floor_image = random.choices(floor_image,weights=[70,5,5,5,5,4,3,3])[0]
+                        floor_image = random.choices(self.floor_images,weights=[70,5,5,5,5,4,3,3])[0]
                         floor = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
                         self.floors.append((floor,floor_image))
                 else:
-                    floor_image = random.choices(floor_image,weights=[70,5,5,5,5,4,3,3])[0]
+                    floor_image = random.choices(self.floor_images,weights=[70,5,5,5,5,4,3,3])[0]
                     floor = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
                     self.floors.append((floor,floor_image))
                 if col == "P":
@@ -81,4 +81,9 @@ class Level:
                 if col == "M":
                     self.monster_spawns.append((x,y))
 
-    def
+    def draw(self,screen,camera_x = 0, camera_y = 0):
+        for floor_rect,floor_image in self.floors:
+            screen.blit(floor_image, floor_rect.move(-camera_x,-camera_y))
+
+        for wall_rect,wall_image in self.walls:
+            screen.blit(wall_image, wall_rect.move(-camera_x,-camera_y))
