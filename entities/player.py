@@ -31,6 +31,11 @@ class Player(pygame.sprite.Sprite):
             if event.key == pygame.K_LSHIFT:
                 self.shift_lock = not self.shift_lock
 
+    def take_damage(self,amount):
+        if self.invulnerability_timer <= 0:
+            self.hp = max(0,self.hp - amount)
+            self.invulnerability_timer = 1.0
+
     def move(self,dt,wall_hitboxes):
         keys = pygame.key.get_pressed()
         direction = pygame.math.Vector2(0,0)
