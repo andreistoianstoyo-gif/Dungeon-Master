@@ -1,17 +1,21 @@
 {
     "map" : [
-    "ATTTTTTTTTTTTTTTTTTTTTTTTD",
-    "1WWHWWWWWHWWWWWWWHWWWWWWH2",
-    "L........................R",
-    "L.P......................R",
-    "L........................R",
-    "L.................M......R",
-    "L.....................E..R",
-    "L........................R",
-    "L.............M..........R",
-    "L........................R",
-    "L...................M....R",
-    "3TTTTTTTTTTTTTTTTTTTTTTTT4",
-    "QWWWWWWWWWWWWWWWWWWWWWWWWZ"
+        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXqTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTD",
+        "XXXXXXXXXXXXXXXXXXXXXRWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW2",
+        "XXXXXXXXXXXXXXXXXXXXXR..................................2",
+        "ATTTTTTTTTTTTTTTTTTTT4...................M..............R",
+        "1WWWWWWWWWWWWWWWWWWWWZ..................................2",
+        "L.......................................................R",
+        "L..P.....................................M..........E...R",
+        "L.......................................................R",
+        "3TTTTTTTTTTTTTTTTTTTTD..................................R",
+        "QWWWWWWWWWWWWWWWWWWWW2...................M..............R",
+        "XXXXXXXXXXXXXXXXXXXXXR..................................R",
+        "XXXXXXXXXXXXXXXXXXXXXRTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT4",
+        "XXXXXXXXXXXXXXXXXXXXXcWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWZ",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
     ]
 }

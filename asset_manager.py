@@ -43,6 +43,12 @@ class AssetManager:
         self.images["sword"] = self.load_image("assets/sprites/sword/weapon_anime_sword.png", size = (26,58))
 
         self.images["walls"] = {
+            "c": self.load_image("assets/background/walls/wall_outer_front_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "v": self.load_image("assets/background/walls/wall_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "j": self.load_image("assets/background/walls/wall_outer_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "o": self.load_image("assets/background/walls/wall_outer_mid_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "q": self.load_image("assets/background/walls/wall_outer_top_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "O": self.load_image("assets/background/walls/wall_outer_mid_left.png", size=(TILE_SIZE, TILE_SIZE)),
             "W": self.load_image("assets/background/walls/wall_mid.png", size=(TILE_SIZE, TILE_SIZE)),
             "H": self.load_image("assets/background/walls/wall_hole_1.png", size=(TILE_SIZE, TILE_SIZE)),
             "A": self.load_image("assets/background/walls/wall_top_left.png", size=(TILE_SIZE, TILE_SIZE)),

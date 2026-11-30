@@ -13,7 +13,7 @@ from world.portal import Portal
 class DungeonState(BaseState):
     def __init__(self,game,level_num = 1,player = None):
         super().__init__(game)
-        self.level = Level("data/level_1.json",self.game.assets)
+        self.level = Level(f"data/level_{level_num}.json",self.game.assets)
         start_x, start_y = self.level.player_start
         if player is None:
             self.player = Player(start_x, start_y,self.game.assets)
@@ -109,7 +109,7 @@ class DungeonState(BaseState):
         self.weapon.draw(screen,self.player.rect,self.player.facing_left,self.camera.x,self.camera.y)
         self.player.draw_player_hearts(screen)
 
-        won = self.dungeon_complete == 0
+        won = self.dungeon_complete == True
         title = "ROOM CLEARED" if won else "GAME OVER"
         colour = (90,230,120) if won else (235,70,70)
 

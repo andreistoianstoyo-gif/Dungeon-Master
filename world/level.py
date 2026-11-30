@@ -36,12 +36,17 @@ class Level:
 
         self.width = len (level_map[0]) * TILE_SIZE
         self.height =  len(level_map) * TILE_SIZE - top_offset
+        above_is_void = False
 
         for row_index,row in enumerate(level_map):
             y = row_index * TILE_SIZE - top_offset
             for col_index,col in enumerate(row):
                 x = col_index * TILE_SIZE
+                if col == "X":
+                    continue
 
+                above_is_void = row_index == 0 or level_map[row_index - 1][col_index] == "X" or level_map[row_index][col_index - 1] == "X" or level_map[row_index - 1][col_index - 1]== "X"
+    
                 if col in self.wall_tiles:
                     wall_image = self.wall_tiles[col]
                     wall_rect = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
@@ -70,8 +75,8 @@ class Level:
                 if col == "E":
                         self.portal_pos = (x,y)
 
-                if row_index == 0:
-                    if col == "":
+                if above_is_void is True:
+                    if col not in self.wall_tiles:
                         floor_image = random.choices(self.floor_images,weights=[70,5,5,5,5,4,3,3])[0]
                         floor = pygame.Rect(x,y,TILE_SIZE,TILE_SIZE)
                         self.floors.append((floor,floor_image))
