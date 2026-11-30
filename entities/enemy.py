@@ -87,8 +87,8 @@ class Enemy(pygame.sprite.Sprite):
 
         hp_bar_width = 50
         hp_bar_height = 10
-        hp_bar_x = image_rect.centerx - hp_bar_width // 2 - camera_x
-        hp_bar_y = image_rect.top - 10 -camera_y 
+        hp_bar_x = image_rect.centerx - hp_bar_width // 2 
+        hp_bar_y = image_rect.top - 10 
         current_width = int(hp_bar_width * (self.hp /self.max_hp))
 
         pygame.draw.rect(screen,(60,20,20), (hp_bar_x,hp_bar_y,hp_bar_width,hp_bar_height))

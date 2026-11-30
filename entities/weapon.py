@@ -10,11 +10,21 @@ class Weapon:
 
         self.attack_timer = 0
         self.cooldown_timer = 0
+        self.attack_duration = 0.5
+        self.hit_window = self.attack_duration / 2
+        self.has_hit = False
 
     def attack(self):
         if self.cooldown_timer <= 0:
-            self.attack_timer = 0.50
+            self.attack_timer = self.attack_duration
             self.cooldown_timer = self.cooldown
+            self.has_hit = False
+            return True
+        return False
+
+    def should_do_damge(self):
+        if 0 < self.attack_timer <= self.hit_window and not self.has_hit:
+            self.has_hit = True
             return True
         return False
 
@@ -47,7 +57,13 @@ class Weapon:
 
         rotated_sword = pygame.transform.rotate(image, angle)
         sword_rect = rotated_sword.get_rect(center=(player_rect.centerx + offset_x, player_rect.centery + offset_y))
-        cooldown = pygame.Surface((30 - 30 * self.attack_timer,10))
-        cooldown_rect = cooldown.get_rect(center = (player_rect.centerx, player_rect.centery - 55))
         screen.blit(rotated_sword, sword_rect.move(-camera_x, -camera_y))
-        screen.blit(cooldown,cooldown_rect.move(-camera_x,camera_y))
+        if self.cooldown > 0:
+            bar_w = 30
+            bar_h = 6
+            bar_x = player_rect.centerx - bar_w // 2 - camera_x
+            bar_y = player_rect.top - 55 - camera_y
+
+            progress = 1 - (self.cooldown_timer / self.cooldown)
+            pygame.draw.rect(screen,(30,30,30),(bar_x,bar_y,bar_w,bar_h))
+            pygame.draw.rect(screen,"white",(bar_x,bar_y,int(bar_w * progress),bar_h))

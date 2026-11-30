@@ -45,13 +45,8 @@ class DungeonState(BaseState):
                 self.player.handle_events(event)
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if self.weapon.attack():
-                    sword_rect = self.weapon.get_hitbox(self.player.rect, self.player.facing_left)
-                    push = -self.weapon.knockback if self.player.facing_left else self.weapon.knockback
-
-                    for enemy in self.enemies:
-                        if sword_rect.colliderect(enemy.rect):
-                            enemy.take_damage(self.weapon.damage,push,self.level.wall_hitboxes)
+                self.weapon.attack()
+                
 
 
     def update(self,dt):
@@ -63,6 +58,13 @@ class DungeonState(BaseState):
         self.weapon.update(dt)
         self.camera.update(dt,self.player.rect)
         self.enemies.update(dt,self.player.rect,self.level.wall_hitboxes)
+
+        if self.weapon.should_do_damge():
+            sword_rect = self.weapon.get_hitbox(self.player.rect, self.player.facing_left)
+            push = -self.weapon.knockback if self.player.facing_left else self.weapon.knockback
+            for enemy in self.enemies:
+                if sword_rect.colliderect(enemy.rect):
+                    enemy.take_damage(self.weapon.damage,push,self.level.wall_hitboxes)
 
         for enemy in self.enemies:
             if self.player.rect.inflate(6,6).colliderect(enemy.rect):

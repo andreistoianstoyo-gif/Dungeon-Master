@@ -119,3 +119,4 @@ class Player(pygame.sprite.Sprite):
         image_rect = self.image.get_rect(midbottom = self.rect.midbottom)
         if self.invulnerability_timer <= 0 or int(self.invulnerability_timer * 15) % 2 == 0:
             screen.blit(self.image,image_rect.move(-camera_x,-camera_y))
+        
