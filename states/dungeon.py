@@ -8,44 +8,42 @@ from entities.weapon import Weapon
 from entities.enemy import Enemy
 import os
 from world.portal import Portal
+from entities.chest import Chest
 
 
 class DungeonState(BaseState):
     def __init__(self,game,level_num = 1,player = None):
         super().__init__(game)
+        self.level_num = level_num
         self.level = Level(f"data/level_{level_num}.json",self.game.assets)
+
         start_x, start_y = self.level.player_start
         if player is None:
             self.player = Player(start_x, start_y,self.game.assets)
         else:
             self.player = player
-            self.player_pos = pygame.math.Vector2(start_x,start_y)
+            self.player.pos = pygame.math.Vector2(start_x,start_y)
             self.player.rect.topleft = (start_x,start_y)
 
         self.portal = Portal(*self.level.portal_pos) if self.level.portal_pos else None
         self.dungeon_complete = False
 
-        self.player = Player(start_x,start_y, self.game.assets)
         self.camera = Camera(self.level.width, self.level.height)
         self.level_num = level_num
         self.level = Level(f"data/level_{level_num}.json",self.game.assets)
-
+        
         self.enemies = pygame.sprite.Group()
         for spawn_x,spawn_y in self.level.monster_spawns:
             monster = Enemy(spawn_x,spawn_y,self.game.assets,max_hp=100,speed=60,damage=1)
             self.enemies.add(monster)
-        
-        #anime_sword
-        self.damage = 50
-        self.knockback = 30
-        self.cooldown = 0.5
-        self.reach = 100
-        self.weapon = Weapon(self.game.assets.images["sword"],self.damage,self.knockback,self.cooldown,self.reach)
+
+        self.chests = [Chest(cx,cy) for cx,cy in getattr(self.level,"chest_spawns",[])]
+        self.loots = []
 
     def handle_events(self,events):
         from states.lobby import LobbyState
 
-        game_over = self.player.hp <= 0 or len(self.enemies) == 0
+        game_over = self.player.hp <= 0 or self.dungeon_complete
 
         for event in events:
             
@@ -54,12 +52,17 @@ class DungeonState(BaseState):
                     self.game.state = LobbyState(self.game)
                 elif event.key == pygame.K_r:
                     self.__init__(self.game)
+                elif event.key == pygame.K_e and not game_over:
+                    player_center = pygame.math.Vector2(self.player.rect.center)
+                    for chest in self.chests:
+                        if not chest.is_open and player_center.distance_to(chest.rect.center) < 65:
+                            self.loots.append(chest.open())
 
             if not game_over:
                 self.player.handle_events(event)
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                self.weapon.attack()
+                self.player.weapon.attack()
                 
 
 
@@ -69,20 +72,24 @@ class DungeonState(BaseState):
             return
 
         self.player.update(dt,self.level.wall_hitboxes)
-        self.weapon.update(dt)
         self.camera.update(dt,self.player.rect)
         self.enemies.update(dt,self.player.rect,self.level.wall_hitboxes)
 
-        if self.weapon.should_do_damge():
-            sword_rect = self.weapon.get_hitbox(self.player.rect, self.player.facing_left)
-            push = -self.weapon.knockback if self.player.facing_left else self.weapon.knockback
+        if self.player.weapon.should_do_damge():
+            sword_rect = self.player.weapon.get_hitbox(self.player.rect, self.player.facing_left)
+            push = -self.player.weapon.knockback if self.player.facing_left else self.player.weapon.knockback
             for enemy in self.enemies:
                 if sword_rect.colliderect(enemy.rect):
-                    enemy.take_damage(self.weapon.damage,push,self.level.wall_hitboxes)
+                    enemy.take_damage(self.player.weapon.damage, push, self.level.wall_hitboxes)
 
         for enemy in self.enemies:
             if self.player.rect.inflate(6,6).colliderect(enemy.rect):
                 self.player.take_damage(enemy.damage)
+
+        for loot in self.loots[:]:
+            if self.player.rect.colliderect(loot.rect):
+                loot.apply(self.player,self.game.assets)
+                self.loots.remove(loot)
 
         if self.portal:
             self.portal.update(dt)
@@ -105,16 +112,22 @@ class DungeonState(BaseState):
         for enemy in self.enemies:
             enemy.draw(screen,self.camera.x,self.camera.y)
 
-        self.player.draw(screen,self.camera.x,self.camera.y)
-        self.weapon.draw(screen,self.player.rect,self.player.facing_left,self.camera.x,self.camera.y)
+        for loot in self.loots:
+            loot.draw(screen,self.camera.x,self.camera.y)
+
+        for chest in self.chests:
+            chest.draw(screen,self.camera.x,self.camera.y)
+
+        if self.player.hp > 0:
+            self.player.draw(screen,self.camera.x,self.camera.y)
         self.player.draw_player_hearts(screen)
 
-        won = self.dungeon_complete == True
-        title = "ROOM CLEARED" if won else "GAME OVER"
-        colour = (90,230,120) if won else (235,70,70)
-
-        title_surface = self.game.assets.fonts["big"].render(title,False,colour)
-        subtitle_surface = self.game.assets.fonts["small"].render("Press R to restart | ESC to return to Lobby", True, "white")
         if self.player.hp <= 0 or self.dungeon_complete:
+            won = self.dungeon_complete == True
+            title = "ROOM CLEARED" if won else "GAME OVER"
+            colour = (90,230,120) if won else (235,70,70)
+
+            title_surface = self.game.assets.fonts["big"].render(title,False,colour)
+            subtitle_surface = self.game.assets.fonts["small"].render("Press R to restart | ESC to return to Lobby", True, "white")
             screen.blit(title_surface, title_surface.get_rect(center = (WIDTH // 2, HEIGHT // 2 - 25)))
             screen.blit(subtitle_surface, subtitle_surface.get_rect(center = (WIDTH // 2, HEIGHT // 2 + 25)))

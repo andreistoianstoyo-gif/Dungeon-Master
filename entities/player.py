@@ -1,4 +1,5 @@
 import pygame
+from entities.weapon import Weapon
 
 class Player(pygame.sprite.Sprite):
     def __init__(self,x,y,assets):
@@ -26,10 +27,18 @@ class Player(pygame.sprite.Sprite):
         self.animation_timer = 0
         self.image_index = 0
 
+        self.cooldown = 0.5
+        self.reach = 100
+        self.knockback = 30
+        self.damage = 100
+        self.weapon = Weapon(self.assets.images["sword"],self.damage,self.knockback,self.cooldown,self.reach)
+        
+
     def handle_events(self,event):
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LSHIFT:
                 self.shift_lock = not self.shift_lock
+            
 
     def take_damage(self,amount):
         if self.invulnerability_timer <= 0:
@@ -86,6 +95,7 @@ class Player(pygame.sprite.Sprite):
         )
         self.move(dt,wall_hitboxes)
         self.animate(dt,is_moving)
+        self.weapon.update(dt)
 
     def animate(self,dt,is_moving):
         frames = self.run_frames if is_moving else self.idle_frames
@@ -119,4 +129,5 @@ class Player(pygame.sprite.Sprite):
         image_rect = self.image.get_rect(midbottom = self.rect.midbottom)
         if self.invulnerability_timer <= 0 or int(self.invulnerability_timer * 15) % 2 == 0:
             screen.blit(self.image,image_rect.move(-camera_x,-camera_y))
+        self.weapon.draw(screen, self.rect, self.facing_left, camera_x, camera_y)
         

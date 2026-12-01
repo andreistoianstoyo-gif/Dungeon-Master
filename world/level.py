@@ -16,6 +16,7 @@ class Level:
         self.wall_hitboxes = []
         self.player_start = (0,0)
         self.monster_spawns = []
+        self.chest_spawns = []
 
         self.width = WIDTH
         self.height =  HEIGHT
@@ -74,6 +75,8 @@ class Level:
                         self.wall_hitboxes.append(tile_box.move(x,y))
                 if col == "E":
                         self.portal_pos = (x,y)
+                if col == "C":
+                    self.chest_spawns.append((x,y))
 
                 if above_is_void is True:
                     if col not in self.wall_tiles:
