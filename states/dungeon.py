@@ -8,40 +8,41 @@ from entities.enemy import Enemy
 from world.portal import Portal
 from entities.chest import Chest
 
+
 class DungeonState(BaseState):
-    def __init__(self,game, level_num = 1, player = None):
+    def __init__(self, game, level_num=1, player=None):
         super().__init__(game)
         self.level_num = level_num
-        self.level = Level(f"data/level_{level_num}.tmx",self.game.assets)
+        self.level = Level(f"data/level_{level_num}.tmx", self.game.assets)
 
-        start_x,start_y = self.level.player_start
+        start_x, start_y = self.level.player_start
         if player is None:
-            self.player = Player(start_x,start_y,self.game.assets)
+            self.player = Player(start_x, start_y, self.game.assets)
         else:
             self.player = player
-            self.player.pos = pygame.math.Vector2(start_x,start_y)
-            self.player.rect.topleft = (start_x,start_y)
+            self.player.pos = pygame.math.Vector2(start_x, start_y)
+            self.player.rect.topleft = (start_x, start_y)
 
-        self.portal = Portal(*self.level.portal_pos,self.game.assets) if self.level.portal_pos else None
+        self.portal = Portal(*self.level.portal_pos) if self.level.portal_pos else None
         self.dungeon_complete = False
 
         self.enemies = pygame.sprite.Group()
-        for spawn_x,spawn_y in self.level.monster_spawns:
-            monster = Enemy(spawn_x,spawn_y,self.game.assets,max_hp = 100, speed = 60, damage = 1)
+        for spawn_x, spawn_y in self.level.monster_spawns:
+            monster = Enemy(spawn_x, spawn_y, self.game.assets, max_hp=100, speed=60, damage=1)
             self.enemies.add(monster)
 
-        self.chests = [Chest(cx,cy,self.game.assets) for cx,cy in self.level.chest_spawns]
+        self.chests = [Chest(cx, cy, self.game.assets) for cx, cy in self.level.chest_spawns]
         self.loots = []
 
-        def handle_events(self,events):
-            from states.lobby import LobbyState
+    def handle_events(self, events):
+        from states.lobby import LobbyState
 
-            game_over = self.player.hp <= 0 or self.dungeon_complete
-            for event in events:
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        self.game.state = LobbyState(self.game)
-                        elif event.key == pygame.K_r:
+        game_over = self.player.hp <= 0 or self.dungeon_complete
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    self.game.state = LobbyState(self.game)
+                elif event.key == pygame.K_r:
                     self.__init__(self.game)
                 elif event.key == pygame.K_e and not game_over:
                     player_center = pygame.math.Vector2(self.player.rect.center)
@@ -62,7 +63,7 @@ class DungeonState(BaseState):
 
         self.player.update(dt, self.level.wall_hitboxes)
         self.level.update_camera(self.player.rect.center)
-        self.enemies.update(dt, self.player.rect, self.level.wall_hitboxes)
+        self.enemies.update(dt, self.player.rect, self.level.wall_hitboxes, self.level.grid_matrix)
 
         if self.player.weapon.should_do_damge():
             sword_rect = self.player.weapon.get_hitbox(self.player.rect, self.player.facing_left)
