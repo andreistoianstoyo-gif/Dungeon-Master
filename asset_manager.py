@@ -35,12 +35,21 @@ class AssetManager:
     def load_sprites(self):
         self.images["knight_idle"] = self.load_animation(("assets/sprites/knight"),("knight_f_idle_anim"),4,scale_factor=3)
         self.images["knight_run"] = self.load_animation(("assets/sprites/knight"),("knight_f_run_anim"),4,scale_factor=3)
-
+        self.images["chest_empty"] = self.load_animation(("assets/sprites/chest"),("chest_empty_open_anim"),3,scale_factor=3)
+        self.images["chest_full"] = self.load_animation(("assets/sprites/chest"),("chest_full_open_anim"),3,scale_factor=3)
+        self.images["chest_mimic"] = self.load_animation(("assets/sprites/chest"),("chest_mimic_open_anim"),3,scale_factor=3)
+        self.images["coin"] = self.load_animation(("assets/sprites/chest"),("coin_anim"),4,scale_factor=3)
         #hearts and swords stuff
         self.images["heart_full"] = self.load_image("assets/sprites/knight/ui_heart_full.png", size = (28,28))
         self.images["heart_half"] = self.load_image("assets/sprites/knight/ui_heart_half.png", size = (28,28))
         self.images["heart_empty"] = self.load_image("assets/sprites/knight/ui_heart_empty.png", size = (28,28))
         self.images["sword"] = self.load_image("assets/sprites/sword/weapon_anime_sword.png", size = (26,58))
+        self.images["katana"] = self.load_image("assets/sprites/sword/weapon_katana.png", size = (26,58))
+        self.images["green_flask"] = self.load_image("assets/sprites/sword/flask_green.png", size = (32,32))
+        self.images["blue_flask"] = self.load_image("assets/sprites/sword/flask_blue.png", size = (32,32))
+        self.images["red_flask"] = self.load_image("assets/sprites/sword/flask_red.png", size = (32,32))
+        self.images["yellow_flask"] = self.load_image("assets/sprites/sword/flask_yellow.png", size = (32,32))
+
 
         self.images["walls"] = {
             "c": self.load_image("assets/background/walls/wall_outer_front_left.png", size=(TILE_SIZE, TILE_SIZE)),

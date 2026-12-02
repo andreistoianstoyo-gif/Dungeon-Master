@@ -29,15 +29,13 @@ class DungeonState(BaseState):
         self.dungeon_complete = False
 
         self.camera = Camera(self.level.width, self.level.height)
-        self.level_num = level_num
-        self.level = Level(f"data/level_{level_num}.json",self.game.assets)
         
         self.enemies = pygame.sprite.Group()
         for spawn_x,spawn_y in self.level.monster_spawns:
             monster = Enemy(spawn_x,spawn_y,self.game.assets,max_hp=100,speed=60,damage=1)
             self.enemies.add(monster)
 
-        self.chests = [Chest(cx,cy) for cx,cy in getattr(self.level,"chest_spawns",[])]
+        self.chests = [Chest(cx,cy,self.game.assets) for cx,cy in getattr(self.level,"chest_spawns",[])]
         self.loots = []
 
     def handle_events(self,events):
@@ -86,7 +84,11 @@ class DungeonState(BaseState):
             if self.player.rect.inflate(6,6).colliderect(enemy.rect):
                 self.player.take_damage(enemy.damage)
 
+        for chest in self.chests:
+            chest.update(dt)
+
         for loot in self.loots[:]:
+            loot.update(dt) 
             if self.player.rect.colliderect(loot.rect):
                 loot.apply(self.player,self.game.assets)
                 self.loots.remove(loot)

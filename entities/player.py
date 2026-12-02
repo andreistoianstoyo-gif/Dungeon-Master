@@ -25,6 +25,9 @@ class Player(pygame.sprite.Sprite):
         self.shift_lock = False
         self.invulnerability_timer = 0
         self.animation_timer = 0
+        self.base_speed = 300
+        self.coins = 0
+        self.effect_timer = 0
         self.image_index = 0
 
         self.cooldown = 0.5
@@ -96,6 +99,8 @@ class Player(pygame.sprite.Sprite):
         self.move(dt,wall_hitboxes)
         self.animate(dt,is_moving)
         self.weapon.update(dt)
+        self.effect_timer = max(0,self.effect_timer - dt)
+        self.speed = self.base_speed + 120 if self.effect_timer > 0 else self.base_speed
 
     def animate(self,dt,is_moving):
         frames = self.run_frames if is_moving else self.idle_frames

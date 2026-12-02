@@ -3,35 +3,62 @@ import pygame
 from entities.weapon import Weapon
 
 class Loot:
-    def __init__(self,x,y,loot_type):
-        self.rect = pygame.Rect(x,y,20,20)
+    def __init__(self,x,y,loot_type,assets):
+        self.rect = pygame.Rect(x,y,random.randint(-100,100),random.randint(-100,100))
         self.loot_type = loot_type
+        loaded = assets.images[loot_type]
+        self.frames = loaded if isinstance(loaded,list) else [loaded]
+        self.frames_index = 0
+        self.animation_timer = 0
+
+    def update(self,dt):
+        if len(self.frames) > 1:
+            self.animation_timer += dt
+            if self.animation_timer >= 0.12:
+                self.animation_timer = 0
+                self.frames_index = (self.frames_index + 1) % len(self.frames)
 
     def apply(self,player,assets):
-        if self.loot_type  == "health":
-            player.hp = min(player.max_hp,player.hp + 20)
-        elif self.loot_type == "weapon":
-            player.weapon = Weapon(assets.images["sword"], damage = 100, knockback = 50,cooldown = 1.0,reach = 100)
+        if self.loot_type  == "red_flask":
+            player.hp = min(player.max_hp,player.hp + 2)
+        elif self.loot_type  == "green_flask":
+            player.max_hp += 2
+            player.hp += 2
+        elif self.loot_type == "yellow_flask":
+            player.effect_timer = 8.0
+        elif self.loot_type == "blue_flask":
+            player.weapon.cooldown = max(0.15,player.weapon.cooldown - 0.08)
+        elif self.loot_type == "coin":
+            player.coins += 1
+        elif self.loot_type == "katana":
+            player.weapon = Weapon(assets.images["katana"], damage = 85, knockback = 25,cooldown = 0.25,reach = 130)
 
     def draw(self,screen,camera_x,camera_y):
-        center = (self.rect.centerx - camera_x, self.rect.centery - camera_y)
-        color = (220, 50, 60) if self.loot_type == "heal" else (245, 200, 50)
-        pygame.draw.circle(screen, color, center, 10)
-        pygame.draw.circle(screen, "black", center, 10, 2)
+        current_image = self.frames[self.frames_index]
+        image_rect = current_image.get_rect(center=self.rect.center)
+        screen.blit(current_image,image_rect.move(-camera_x,-camera_y))
 
 
 class Chest:
-    def __init__(self,x,y):
+    def __init__(self,x,y,assets):
         self.rect = pygame.Rect(x,y,32,32)
         self.is_open = False
-        self.loot_type = random.choice(["health","weapon"])
+        self.loot_type = random.choice(["red_flask", "green_flask", "yellow_flask", "blue_flask", "coin", "katana"])
+        self.assets = assets
+        self.frame_index = 0
+        self.animation_timer = 0
+        self.frames = assets.images["chest_full"]
+
+    def update(self,dt):
+        if self.is_open and self.frame_index < len(self.frames) - 1:
+            self.animation_timer += dt
+            if self.animation_timer >= 0.1:
+                self.animation_timer = 0
+                self.frame_index += 1
 
     def open(self):
         self.is_open = True
-        return Loot(self.rect.centerx - 10,self.rect.bottom + 10,self.loot_type)
+        return Loot(self.rect.centerx - 10, self.rect.bottom + 10, self.loot_type, self.assets)
 
     def draw(self,screen,camera_x,camera_y):
-        draw_rect = self.rect.move(-camera_x,-camera_y)
-        colour = (85,55,30) if self.is_open else (160,105,45)
-        pygame.draw.rect(screen,colour,draw_rect)
-        pygame.draw.rect(screen,"black",draw_rect,2)
+        screen.blit(self.frames[self.frame_index],(self.rect.x - camera_x,self.rect.y - camera_y))
