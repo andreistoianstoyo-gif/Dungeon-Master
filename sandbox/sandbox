@@ -1,0 +1,37 @@
+import pygame
+import pytweening
+
+pygame.init()
+screen = pygame.display.set_mode((1280,720))
+clock = pygame.time.Clock()
+running = True
+dt = 0
+
+player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+elapsed = 0.0
+duration = 1.0
+start_y = 500
+end_y = 200
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            elapsed = 0.0
+
+    
+
+    elapsed = min(duration, elapsed + dt)
+    progress = elapsed / duration
+    eased = pytweening.easeOutBack(progress)
+    player_pos.y = start_y + (end_y - start_y) * eased
+
+    screen.fill("black")
+
+    pygame.draw.circle(screen, "red", player_pos, 40)
+    animation = pytweening.easeInCubic(0.5)
+
+    pygame.display.flip()
+    dt = clock.tick(60)/1000
+pygame.quit()

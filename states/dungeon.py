@@ -7,7 +7,16 @@ from entities.player import Player
 from entities.enemy import Enemy
 from world.portal import Portal
 from entities.chest import Chest
+from ui.floating_text import Floating_text
 
+LOOT_POPUPS = {
+            "red_flask": ("+2HP",(235,75,75)),
+            "green_flask": ("+2 MAX HP",(85, 225, 110)),
+            "yellow_flask": ("+Speed (8s)",(245, 220, 70)),
+            "blue_flask": ("+Attack speed",(80, 185, 255)),
+            "coin": ("+1 coin",(255, 215, 0)),
+            "katana": ("+Katana!",(210, 140, 255)),
+        }
 
 class DungeonState(BaseState):
     def __init__(self, game, level_num=1, player=None):
@@ -33,6 +42,9 @@ class DungeonState(BaseState):
 
         self.chests = [Chest(cx, cy, self.game.assets) for cx, cy in self.level.chest_spawns]
         self.loots = []
+        self.floating_text = []
+
+        
 
     def handle_events(self, events):
         from states.lobby import LobbyState
@@ -49,6 +61,7 @@ class DungeonState(BaseState):
                     for chest in self.chests:
                         if not chest.is_open and player_center.distance_to(chest.rect.center) < 65:
                             self.loots.append(chest.open())
+                    
 
             if not game_over:
                 self.player.handle_events(event)
@@ -83,7 +96,16 @@ class DungeonState(BaseState):
             loot.update(dt)
             if self.player.rect.colliderect(loot.rect):
                 loot.apply(self.player, self.game.assets)
+                label,colour = LOOT_POPUPS.get(loot.loot_type, ("+Loot", (255,255,255)))
+                self.floating_text.append(
+                    Floating_text(self.player.rect.centerx, self.player.rect.top - 10, label,colour, self.game.assets.fonts["small"])
+                )  
                 self.loots.remove(loot)
+
+        for ft in self.floating_text[:]:
+            ft.update(dt)
+            if ft.finished:
+                self.floating_text.remove(ft)
 
         if self.portal:
             self.portal.update(dt)
@@ -119,6 +141,9 @@ class DungeonState(BaseState):
         if self.player.hp > 0:
             self.player.draw(screen, cam_x, cam_y)
         self.player.draw_player_hearts(screen)
+
+        for ft in self.floating_text:
+            ft.draw(screen, cam_x, cam_y)
 
         if self.player.hp <= 0 or self.dungeon_complete:
             won = self.dungeon_complete
