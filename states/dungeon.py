@@ -57,7 +57,8 @@ class DungeonState(BaseState):
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    self.game.state = LobbyState(self.game)
+                    from states.pause import PauseState
+                    self.game.state = PauseState(self.game, self)
                 elif event.key == pygame.K_r:
                     self.__init__(self.game)
                 elif event.key == pygame.K_e and not game_over:
