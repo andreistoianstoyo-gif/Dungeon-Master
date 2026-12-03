@@ -9,6 +9,7 @@ from entities.enemy import Enemy
 from world.portal import Portal
 from entities.chest import Chest
 from ui.floating_text import Floating_text
+from ui.tooltip import draw_weapon_tooltip
 
 LOOT_POPUPS = {
             "red_flask": ("+2HP",(235,75,75)),
@@ -43,6 +44,7 @@ class DungeonState(BaseState):
 
         self.chests = [Chest(cx, cy, self.game.assets) for cx, cy in self.level.chest_spawns]
         self.loots = []
+        self.nearby_weapons_loot = None
         self.floating_text = []
         self.shake_timer = 0.0
 
@@ -60,9 +62,30 @@ class DungeonState(BaseState):
                     self.__init__(self.game)
                 elif event.key == pygame.K_e and not game_over:
                     player_center = pygame.math.Vector2(self.player.rect.center)
+                    opened_chest = False
                     for chest in self.chests:
                         if not chest.is_open and player_center.distance_to(chest.rect.center) < 65:
                             self.loots.append(chest.open())
+                            opened_chest = True
+                            break
+
+                    if not opened_chest and self.nearby_weapons_loot is not None:
+                        old_weapon = self.player.weapon
+                        new_weapon = self.nearby_weapons_loot.weapon
+
+                        self.player.weapon = new_weapon
+                        self.nearby_weapons_loot.weapon = old_weapon
+                        self.nearby_weapons_loot.frames = [old_weapon.image]
+
+                        self.floating_text.append(
+                            Floating_text(
+                                self.player.rect.centerx,
+                                self.player.rect.top - 10,
+                                f"Equipped: {new_weapon.rarity} {new_weapon.name}",
+                                new_weapon.colour,
+                                self.game.assets.fonts["small"],
+                            )
+                        )
                     
 
             if not game_over:
@@ -85,9 +108,8 @@ class DungeonState(BaseState):
             push = -self.player.weapon.knockback if self.player.facing_left else self.player.weapon.knockback
             for enemy in self.enemies:
                 if sword_rect.colliderect(enemy.rect):
-                    enemy.take_damage(self.player.weapon.damage, push, self.level.wall_hitboxes)
                     damage = self.player.weapon.damage
-                    enemy.take_damage(damage,push,self.level.wall_hitboxes)
+                    enemy.take_damage(self.player.weapon.damage, push, self.level.wall_hitboxes)
                     self.floating_text.append(
                         Floating_text(
                             enemy.rect.centerx,
@@ -107,14 +129,29 @@ class DungeonState(BaseState):
         for chest in self.chests:
             chest.update(dt)
 
+        self.nearby_weapons_loot = None
+        closest_distance = 60
+        player_center = pygame.math.Vector2(self.player.rect.center)
+
         for loot in self.loots[:]:
             loot.update(dt)
-            if self.player.rect.colliderect(loot.rect):
+            if loot.weapon is not None:
+                distance = player_center.distance_to(loot.rect.center)
+                if distance < closest_distance:
+                    closest_distance = distance
+                    self.nearby_weapons_loot = loot
+            elif self.player.rect.colliderect(loot.rect):
                 loot.apply(self.player, self.game.assets)
                 label,colour = LOOT_POPUPS.get(loot.loot_type, ("+Loot", (255,255,255)))
                 self.floating_text.append(
-                    Floating_text(self.player.rect.centerx, self.player.rect.top - 10, label,colour, self.game.assets.fonts["small"])
-                )  
+                    Floating_text(
+                        self.player.rect.centerx,
+                        self.player.rect.top - 10,
+                        label,
+                        colour,
+                        self.game.assets.fonts["small"],
+                    )
+                )
                 self.loots.remove(loot)
 
         for ft in self.floating_text[:]:
@@ -147,11 +184,21 @@ class DungeonState(BaseState):
         for enemy in self.enemies:
             enemy.draw(screen, cam_x, cam_y)
 
-        for loot in self.loots:
+        for loot in self.loots[:]:
             loot.draw(screen, cam_x, cam_y)
 
         for chest in self.chests:
             chest.draw(screen, cam_x, cam_y)
+
+        if self.nearby_weapons_loot is not None:
+            draw_weapon_tooltip(
+                screen,
+                self.nearby_weapons_loot,
+                self.player.weapon,
+                self.game.assets.fonts["small"],
+                cam_x,
+                cam_y,
+            )
 
         if self.player.hp > 0:
             self.player.draw(screen, cam_x, cam_y)
