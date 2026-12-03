@@ -1,4 +1,5 @@
 import os
+import random
 import pygame
 from states.base_state import BaseState
 from world.level import Level
@@ -43,6 +44,7 @@ class DungeonState(BaseState):
         self.chests = [Chest(cx, cy, self.game.assets) for cx, cy in self.level.chest_spawns]
         self.loots = []
         self.floating_text = []
+        self.shake_timer = 0.0
 
         
 
@@ -84,6 +86,19 @@ class DungeonState(BaseState):
             for enemy in self.enemies:
                 if sword_rect.colliderect(enemy.rect):
                     enemy.take_damage(self.player.weapon.damage, push, self.level.wall_hitboxes)
+                    damage = self.player.weapon.damage
+                    enemy.take_damage(damage,push,self.level.wall_hitboxes)
+                    self.floating_text.append(
+                        Floating_text(
+                            enemy.rect.centerx,
+                            enemy.rect.top - 12,
+                            f"-{damage}",
+                            (255,95,95),
+                            self.game.assets.fonts["small"],
+                            duration = 0.75,
+                        )
+                    )
+                    self.shake_timer = 0.12
 
         for enemy in self.enemies:
             if self.player.rect.inflate(6, 6).colliderect(enemy.rect):

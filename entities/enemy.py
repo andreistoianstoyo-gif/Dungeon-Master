@@ -148,6 +148,34 @@ class Enemy(pygame.sprite.Sprite):
 
         return is_moving
 
+    def separate(self,enemies,wall_hitboxes,dt):
+        my_center = pygame.math.Vector2(self.rect.center)
+        for other in enemies:
+            if other is self:
+                continue
+            other_center = pygame.math.Vector2(other.rect.center)
+            diff = my_center - other_center
+            distance = diff.length()
+
+            if distance < 30:
+                push_dir = diff.normalize if distance > 0 else pygame.math.Vector2(1,0)
+                push = push_dir * 90 * dt
+
+                old_x = self.pos.x
+                self.pos.x += push.x
+                self.rect.x = int(self.pos.x)
+                if any(self.rect.colliderect(w) for w in wall_hitboxes):
+                    self.pos.x = old_x
+                    self.rect.x = int(self.pos.x)
+
+                old_y = self.pos.y
+                self.pos.y += push.y
+                self.rect.y = int(self.pos.y)
+                if any(self.rect.colliderect(w) for w in wall_hitboxes):
+                    self.pos.x = old_y
+                    self.rect.x = int(self.pos.y)
+
+
     def animate(self, dt, is_moving):
         use_flash = self.hit_flash_timer > 0
         if is_moving:
