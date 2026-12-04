@@ -158,7 +158,7 @@ class Enemy(pygame.sprite.Sprite):
             distance = diff.length()
 
             if distance < 30:
-                push_dir = diff.normalize if distance > 0 else pygame.math.Vector2(1,0)
+                push_dir = diff.normalize() if distance > 0 else pygame.math.Vector2(1,0)
                 push = push_dir * 90 * dt
 
                 old_x = self.pos.x
@@ -172,8 +172,8 @@ class Enemy(pygame.sprite.Sprite):
                 self.pos.y += push.y
                 self.rect.y = int(self.pos.y)
                 if any(self.rect.colliderect(w) for w in wall_hitboxes):
-                    self.pos.x = old_y
-                    self.rect.x = int(self.pos.y)
+                    self.pos.y = old_y
+                    self.rect.y = int(self.pos.y)
 
 
     def animate(self, dt, is_moving):

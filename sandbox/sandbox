@@ -24,7 +24,7 @@ while running:
 
     elapsed = min(duration, elapsed + dt)
     progress = elapsed / duration
-    eased = pytweening.easeOutBack(progress)
+    eased = pytweening.easeInOutBounce(progress)
     player_pos.y = start_y + (end_y - start_y) * eased
 
     screen.fill("black")

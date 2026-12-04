@@ -40,6 +40,10 @@ class AssetManager:
         self.images["chest_mimic"] = self.load_animation(("assets/sprites/chest"),("chest_mimic_open_anim"),3,scale_factor=3)
         self.images["coin"] = self.load_animation(("assets/sprites/chest"),("coin_anim"),4,scale_factor=3)
         #hearts and swords stuff
+        
+        self.images["orb"] = self.load_image("assets/tileset/frames/skull.png", size = (32,32))
+        self.images["arrow"] = self.load_image("assets/tileset/frames/weapon_arrow.png", size = (32,32))
+        self.images["wand"] = self.load_image("assets/tileset/frames/weapon_red_magic_staff.png", size = (28,60))
         self.images["heart_full"] = self.load_image("assets/sprites/knight/ui_heart_full.png", size = (28,28))
         self.images["heart_half"] = self.load_image("assets/sprites/knight/ui_heart_half.png", size = (28,28))
         self.images["heart_empty"] = self.load_image("assets/sprites/knight/ui_heart_empty.png", size = (28,28))
@@ -49,7 +53,8 @@ class AssetManager:
         self.images["blue_flask"] = self.load_image("assets/sprites/sword/flask_blue.png", size = (32,32))
         self.images["red_flask"] = self.load_image("assets/sprites/sword/flask_red.png", size = (32,32))
         self.images["yellow_flask"] = self.load_image("assets/sprites/sword/flask_yellow.png", size = (32,32))
-
+        self.images["bow"] = self.load_image("assets/tileset/frames/weapon_bow.png", scale_factor=3)
+        self.images["bow_drawn"] = self.load_image("assets/tileset/frames/weapon_bow_2.png", scale_factor=3)
 
         self.images["walls"] = {
             "c": self.load_image("assets/background/walls/wall_outer_front_left.png", size=(TILE_SIZE, TILE_SIZE)),

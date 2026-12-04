@@ -47,6 +47,7 @@ class DungeonState(BaseState):
         self.nearby_weapons_loot = None
         self.floating_text = []
         self.shake_timer = 0.0
+        self.projectiles = []
 
         
 
@@ -56,6 +57,7 @@ class DungeonState(BaseState):
         game_over = self.player.hp <= 0 or self.dungeon_complete
         for event in events:
             if event.type == pygame.KEYDOWN:
+                
                 if event.key == pygame.K_ESCAPE:
                     from states.pause import PauseState
                     self.game.state = PauseState(self.game, self)
@@ -87,13 +89,31 @@ class DungeonState(BaseState):
                                 self.game.assets.fonts["small"],
                             )
                         )
-                    
+                elif event.key == pygame.K_1:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "sword")
+                elif event.key == pygame.K_2:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "katana")
+                elif event.key == pygame.K_3:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "bow")
+                elif event.key == pygame.K_4:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "wand")
 
             if not game_over:
                 self.player.handle_events(event)
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
-                self.player.weapon.attack()
+                if self.player.weapon.attack() and self.player.weapon.is_ranged:
+                    mx,my = pygame.mouse.get_pos()
+                    target_x = mx + self.level.camera_x
+                    target_y = my + self.level.camera_y
+                    projectile = self.player.weapon.spawn_projectile(
+                        self.player.rect.center, (target_x,target_y)
+                    )
+                    self.projectiles.append(projectile)
 
     def update(self, dt):
         game_over = self.player.hp <= 0 or self.dungeon_complete
@@ -122,6 +142,33 @@ class DungeonState(BaseState):
                         )
                     )
                     self.shake_timer = 0.12
+
+        for projectile in self.projectiles[:]:
+            projectile.update(dt,self.level.wall_hitboxes)
+            if not projectile.alive:
+                self.projectiles.remove(projectile)
+                continue
+
+            for enemy in self.enemies:
+                if projectile.rect.colliderect(enemy.rect):
+                    push = projectile.velocity.normalize().x * projectile.knockback if projectile.velocity.length() > 0 else 0
+                    enemy.take_damage(projectile.damage, push, self.level.wall_hitboxes)
+                    self.floating_text.append(
+                        Floating_text(
+                            enemy.rect.centerx,
+                            enemy.rect.top - 12,
+                            f"-{projectile.damage}",
+                            projectile.colour,
+                            self.game.assets.fonts["small"],
+                            duration=0.75,
+                        )
+                    )
+                    self.shake_timer = 0.08
+                    projectile.alive = False
+                    break
+
+            if not projectile.alive and projectile in self.projectiles:
+                self.projectiles.remove(projectile)
 
         for enemy in self.enemies:
             if self.player.rect.inflate(6, 6).colliderect(enemy.rect):
@@ -200,6 +247,9 @@ class DungeonState(BaseState):
                 cam_x,
                 cam_y,
             )
+
+        for proj in self.projectiles:
+            proj.draw(screen, cam_x, cam_y)
 
         if self.player.hp > 0:
             self.player.draw(screen, cam_x, cam_y)
