@@ -5,7 +5,7 @@ class Floating_text:
     def __init__(self,x,y,text,colour,font,duration = 1.0):
         self.x = x
         self.start_y = y
-        self.end_y = y - 55
+        self.end_y = y - 80
         
         self.y = y
 
@@ -21,8 +21,8 @@ class Floating_text:
         self.eased = pytweening.easeOutCubic(self.progress)
         self.y = self.start_y + (self.end_y - self.start_y) * self.eased
 
-        if self.progress > 0.7:
-            fade = (self.progress - 0.7) /0.3
+        if self.progress > 0.5:
+            fade = (self.progress - 0.5) / 0.5
             self.image.set_alpha(max(0,int(255 * (1-fade))))
 
         if self.elapsed >= self.duration:

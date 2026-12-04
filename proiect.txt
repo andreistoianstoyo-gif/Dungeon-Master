@@ -1,0 +1,1431 @@
+==> ./main.py <==
+import pygame
+from settings import WIDTH,HEIGHT
+from asset_manager import AssetManager
+from states.lobby import LobbyState
+from states.base_state import BaseState
+from states.dungeon import DungeonState
+
+
+
+class Game:
+    def __init__(self):
+        pygame.init()
+        self.screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.FULLSCREEN | pygame.SCALED)
+        self.clock = pygame.time.Clock()
+        self.running = True
+        self.assets = AssetManager()
+        self.state = LobbyState(self)
+
+    def run(self):
+        dt = 0
+        while self.running:
+            events = pygame.event.get()
+            for event in events:
+                if event.type == pygame.QUIT:
+                    self.running = False
+
+            self.state.handle_events(events)
+            self.state.update(dt)
+            self.state.draw(self.screen)
+
+            pygame.display.flip()
+            dt = self.clock.tick (60)/1000
+
+game = Game()
+game.run()
+==> ./settings.py <==
+HEIGHT = 540
+WIDTH = 960
+TILE_SIZE = 48
+==> ./asset_manager.py <==
+import pygame
+from settings import TILE_SIZE
+
+class AssetManager:
+    def __init__(self):
+        #putting all the images in one place
+        self.images = {}
+        self.fonts = {}
+
+        #loading methods once AssetManager is created
+        self.load_fonts()
+        self.load_sprites()
+
+    def load_image(self,path,size = None, scale_factor = None):
+        #loads one image and scales it if it needs to
+        image = pygame.image.load(path).convert_alpha()
+        if size is not None:
+            image = pygame.transform.scale(image,size)
+        elif scale_factor is not None:
+            image = pygame.transform.scale_by(image,scale_factor)
+        return image
+
+    def load_animation(self,folder_path, prefix, frame_count, scale_factor):
+        #automatically loads a list of frames for an animation
+        frames = []
+        for i in range (frame_count):
+            full_path = f"{folder_path}/{prefix}_f{i}.png"
+            frames.append(self.load_image(full_path,scale_factor=scale_factor))
+        return frames
+
+    def load_fonts(self):
+        self.fonts["big"] = pygame.font.Font("assets/fonts/Jacquard24-Regular.ttf",72)
+        self.fonts["small"] = pygame.font.Font(None,30)
+
+    def load_sprites(self):
+        self.images["knight_idle"] = self.load_animation(("assets/sprites/knight"),("knight_f_idle_anim"),4,scale_factor=3)
+        self.images["knight_run"] = self.load_animation(("assets/sprites/knight"),("knight_f_run_anim"),4,scale_factor=3)
+        self.images["chest_empty"] = self.load_animation(("assets/sprites/chest"),("chest_empty_open_anim"),3,scale_factor=3)
+        self.images["chest_full"] = self.load_animation(("assets/sprites/chest"),("chest_full_open_anim"),3,scale_factor=3)
+        self.images["chest_mimic"] = self.load_animation(("assets/sprites/chest"),("chest_mimic_open_anim"),3,scale_factor=3)
+        self.images["coin"] = self.load_animation(("assets/sprites/chest"),("coin_anim"),4,scale_factor=3)
+        #hearts and swords stuff
+        
+        self.images["orb"] = self.load_image("assets/tileset/frames/skull.png", size = (32,32))
+        self.images["arrow"] = self.load_image("assets/tileset/frames/weapon_arrow.png", size = (32,32))
+        self.images["wand"] = self.load_image("assets/tileset/frames/weapon_red_magic_staff.png", size = (28,60))
+        self.images["heart_full"] = self.load_image("assets/sprites/knight/ui_heart_full.png", size = (28,28))
+        self.images["heart_half"] = self.load_image("assets/sprites/knight/ui_heart_half.png", size = (28,28))
+        self.images["heart_empty"] = self.load_image("assets/sprites/knight/ui_heart_empty.png", size = (28,28))
+        self.images["sword"] = self.load_image("assets/sprites/sword/weapon_anime_sword.png", size = (26,58))
+        self.images["katana"] = self.load_image("assets/sprites/sword/weapon_katana.png", size = (26,58))
+        self.images["green_flask"] = self.load_image("assets/sprites/sword/flask_green.png", size = (32,32))
+        self.images["blue_flask"] = self.load_image("assets/sprites/sword/flask_blue.png", size = (32,32))
+        self.images["red_flask"] = self.load_image("assets/sprites/sword/flask_red.png", size = (32,32))
+        self.images["yellow_flask"] = self.load_image("assets/sprites/sword/flask_yellow.png", size = (32,32))
+        self.images["bow"] = self.load_image("assets/tileset/frames/weapon_bow.png", scale_factor=3)
+        self.images["bow_drawn"] = self.load_image("assets/tileset/frames/weapon_bow_2.png", scale_factor=3)
+
+        self.images["walls"] = {
+            "c": self.load_image("assets/background/walls/wall_outer_front_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "v": self.load_image("assets/background/walls/wall_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "j": self.load_image("assets/background/walls/wall_outer_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "o": self.load_image("assets/background/walls/wall_outer_mid_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "q": self.load_image("assets/background/walls/wall_outer_top_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "O": self.load_image("assets/background/walls/wall_outer_mid_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "W": self.load_image("assets/background/walls/wall_mid.png", size=(TILE_SIZE, TILE_SIZE)),
+            "H": self.load_image("assets/background/walls/wall_hole_1.png", size=(TILE_SIZE, TILE_SIZE)),
+            "A": self.load_image("assets/background/walls/wall_top_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "D": self.load_image("assets/background/walls/wall_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "T": self.load_image("assets/background/walls/wall_top_mid.png", size=(TILE_SIZE, TILE_SIZE)),
+            "Q": self.load_image("assets/background/walls/wall_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "Z": self.load_image("assets/background/walls/wall_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "L": self.load_image("assets/background/walls/wall_edge_mid_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "R": self.load_image("assets/background/walls/wall_edge_mid_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "1": self.load_image("assets/background/walls/wall_edge_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "2": self.load_image("assets/background/walls/wall_edge_right.png", size=(TILE_SIZE, TILE_SIZE)),
+            "3": self.load_image("assets/background/walls/wall_edge_bottom_left.png", size=(TILE_SIZE, TILE_SIZE)),
+            "4": self.load_image("assets/background/walls/wall_edge_bottom_right.png", size=(TILE_SIZE, TILE_SIZE)),
+        }
+
+        self.images["monster_idle"] = self.load_animation(("assets/sprites/monster"),("big_demon_idle_anim"),4,scale_factor=2)
+        self.images["monster_run"] = self.load_animation(("assets/sprites/monster"),("big_demon_run_anim"),4,scale_factor=2)
+
+        self.images["floors"] = [
+            self.load_image(("assets/background/floor_1.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_2.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_3.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_4.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_5.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_6.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_7.png"), size = (TILE_SIZE,TILE_SIZE)),
+            self.load_image(("assets/background/floor_8.png"), size = (TILE_SIZE,TILE_SIZE)),
+        ]
+==> ./states/base_state.py <==
+class BaseState:
+    def __init__(self,game):
+        self.game = game
+
+    def handle_events(self,events):
+        pass
+
+    def update (self,dt):
+        pass
+
+    def draw(self,screen):
+        pass
+==> ./states/lobby.py <==
+import pygame
+from states.base_state import BaseState
+from states.dungeon import DungeonState
+from settings import WIDTH, HEIGHT
+
+class LobbyState(BaseState):
+
+    def __init__(self,game):
+        super().__init__(game)
+
+    def handle_events(self,events):
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    self.game.state = DungeonState(self.game)
+
+    def draw(self,screen):
+        screen.fill((30,50,80))
+        text_surface = self.game.assets.fonts["big"].render("LOBBY - press ENTER", True, "white")
+        text_rect = text_surface.get_rect(center = (WIDTH // 2, HEIGHT // 2))
+        screen.blit(text_surface,text_rect)
+        
+==> ./states/dungeon.py <==
+import os
+import random
+import pygame
+from states.base_state import BaseState
+from world.level import Level
+from settings import WIDTH, HEIGHT
+from entities.player import Player
+from entities.enemy import Enemy
+from world.portal import Portal
+from entities.chest import Chest
+from ui.floating_text import Floating_text
+from ui.tooltip import draw_weapon_tooltip
+
+LOOT_POPUPS = {
+            "red_flask": ("+2HP",(235,75,75)),
+            "green_flask": ("+2 MAX HP",(85, 225, 110)),
+            "yellow_flask": ("+Speed (8s)",(245, 220, 70)),
+            "blue_flask": ("+Attack speed",(80, 185, 255)),
+            "coin": ("+1 coin",(255, 215, 0)),
+            "katana": ("+Katana!",(210, 140, 255)),
+        }
+
+class DungeonState(BaseState):
+    def __init__(self, game, level_num=1, player=None):
+        super().__init__(game)
+        self.level_num = level_num
+        self.level = Level(f"data/level_{level_num}.tmx", self.game.assets)
+
+        start_x, start_y = self.level.player_start
+        if player is None:
+            self.player = Player(start_x, start_y, self.game.assets)
+        else:
+            self.player = player
+            self.player.pos = pygame.math.Vector2(start_x, start_y)
+            self.player.rect.topleft = (start_x, start_y)
+
+        self.portal = Portal(*self.level.portal_pos) if self.level.portal_pos else None
+        self.dungeon_complete = False
+
+        self.enemies = pygame.sprite.Group()
+        for spawn_x, spawn_y in self.level.monster_spawns:
+            monster = Enemy(spawn_x, spawn_y, self.game.assets, max_hp=100, speed=60, damage=1)
+            self.enemies.add(monster)
+
+        self.chests = [Chest(cx, cy, self.game.assets) for cx, cy in self.level.chest_spawns]
+        self.loots = []
+        self.nearby_weapons_loot = None
+        self.floating_text = []
+        self.shake_timer = 0.0
+        self.projectiles = []
+
+        
+
+    def handle_events(self, events):
+        from states.lobby import LobbyState
+
+        game_over = self.player.hp <= 0 or self.dungeon_complete
+        for event in events:
+            if event.type == pygame.KEYDOWN:
+                
+                if event.key == pygame.K_ESCAPE:
+                    from states.pause import PauseState
+                    self.game.state = PauseState(self.game, self)
+                elif event.key == pygame.K_r:
+                    self.__init__(self.game)
+                elif event.key == pygame.K_e and not game_over:
+                    player_center = pygame.math.Vector2(self.player.rect.center)
+                    opened_chest = False
+                    for chest in self.chests:
+                        if not chest.is_open and player_center.distance_to(chest.rect.center) < 65:
+                            self.loots.append(chest.open())
+                            opened_chest = True
+                            break
+
+                    if not opened_chest and self.nearby_weapons_loot is not None:
+                        old_weapon = self.player.weapon
+                        new_weapon = self.nearby_weapons_loot.weapon
+
+                        self.player.weapon = new_weapon
+                        self.nearby_weapons_loot.weapon = old_weapon
+                        self.nearby_weapons_loot.frames = [old_weapon.image]
+
+                        self.floating_text.append(
+                            Floating_text(
+                                self.player.rect.centerx,
+                                self.player.rect.top - 10,
+                                f"Equipped: {new_weapon.rarity} {new_weapon.name}",
+                                new_weapon.colour,
+                                self.game.assets.fonts["small"],
+                            )
+                        )
+                elif event.key == pygame.K_1:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "sword")
+                elif event.key == pygame.K_2:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "katana")
+                elif event.key == pygame.K_3:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "bow")
+                elif event.key == pygame.K_4:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "wand")
+
+            if not game_over:
+                self.player.handle_events(event)
+
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
+                if self.player.weapon.attack() and self.player.weapon.is_ranged:
+                    mx,my = pygame.mouse.get_pos()
+                    target_x = mx + self.level.camera_x
+                    target_y = my + self.level.camera_y
+                    projectile = self.player.weapon.spawn_projectile(
+                        self.player.rect.center, (target_x,target_y)
+                    )
+                    self.projectiles.append(projectile)
+
+    def update(self, dt):
+        game_over = self.player.hp <= 0 or self.dungeon_complete
+        if game_over:
+            return
+
+        self.player.update(dt, self.level.wall_hitboxes)
+        self.level.update_camera(self.player.rect.center)
+        self.enemies.update(dt, self.player.rect, self.level.wall_hitboxes, self.level.grid_matrix)
+
+        if self.player.weapon.should_do_damge():
+            sword_rect = self.player.weapon.get_hitbox(self.player.rect, self.player.facing_left)
+            push = -self.player.weapon.knockback if self.player.facing_left else self.player.weapon.knockback
+            for enemy in self.enemies:
+                if sword_rect.colliderect(enemy.rect):
+                    damage = self.player.weapon.damage
+                    enemy.take_damage(self.player.weapon.damage, push, self.level.wall_hitboxes)
+                    self.floating_text.append(
+                        Floating_text(
+                            enemy.rect.centerx,
+                            enemy.rect.top - 12,
+                            f"-{damage}",
+                            (255,95,95),
+                            self.game.assets.fonts["small"],
+                            duration = 0.75,
+                        )
+                    )
+                    self.shake_timer = 0.12
+
+        for projectile in self.projectiles[:]:
+            projectile.update(dt,self.level.wall_hitboxes)
+            if not projectile.alive:
+                self.projectiles.remove(projectile)
+                continue
+
+            for enemy in self.enemies:
+                if projectile.rect.colliderect(enemy.rect):
+                    push = projectile.velocity.normalize().x * projectile.knockback if projectile.velocity.length() > 0 else 0
+                    enemy.take_damage(projectile.damage, push, self.level.wall_hitboxes)
+                    self.floating_text.append(
+                        Floating_text(
+                            enemy.rect.centerx,
+                            enemy.rect.top - 12,
+                            f"-{projectile.damage}",
+                            projectile.colour,
+                            self.game.assets.fonts["small"],
+                            duration=0.75,
+                        )
+                    )
+                    self.shake_timer = 0.08
+                    projectile.alive = False
+                    break
+
+            if not projectile.alive and projectile in self.projectiles:
+                self.projectiles.remove(projectile)
+
+        for enemy in self.enemies:
+            if self.player.rect.inflate(6, 6).colliderect(enemy.rect):
+                self.player.take_damage(enemy.damage)
+
+        for chest in self.chests:
+            chest.update(dt)
+
+        self.nearby_weapons_loot = None
+        closest_distance = 60
+        player_center = pygame.math.Vector2(self.player.rect.center)
+
+        for loot in self.loots[:]:
+            loot.update(dt)
+            if loot.weapon is not None:
+                distance = player_center.distance_to(loot.rect.center)
+                if distance < closest_distance:
+                    closest_distance = distance
+                    self.nearby_weapons_loot = loot
+            elif self.player.rect.colliderect(loot.rect):
+                loot.apply(self.player, self.game.assets)
+                label,colour = LOOT_POPUPS.get(loot.loot_type, ("+Loot", (255,255,255)))
+                self.floating_text.append(
+                    Floating_text(
+                        self.player.rect.centerx,
+                        self.player.rect.top - 10,
+                        label,
+                        colour,
+                        self.game.assets.fonts["small"],
+                    )
+                )
+                self.loots.remove(loot)
+
+        for ft in self.floating_text[:]:
+            ft.update(dt)
+            if ft.finished:
+                self.floating_text.remove(ft)
+
+        if self.portal:
+            self.portal.update(dt)
+            if len(self.enemies) == 0:
+                self.portal.is_active = True
+
+            if self.portal.is_active and self.player.rect.colliderect(self.portal.rect):
+                next_level = self.level_num + 1
+                if os.path.exists(f"data/level_{next_level}.tmx"):
+                    self.game.state = DungeonState(self.game, next_level, self.player)
+                else:
+                    self.dungeon_complete = True
+
+    def draw(self, screen):
+        screen.fill((34, 34, 34))
+        self.level.draw(screen)
+
+        cam_x = self.level.camera_x
+        cam_y = self.level.camera_y
+
+        if self.portal:
+            self.portal.draw(screen, cam_x, cam_y)
+
+        for enemy in self.enemies:
+            enemy.draw(screen, cam_x, cam_y)
+
+        for loot in self.loots[:]:
+            loot.draw(screen, cam_x, cam_y)
+
+        for chest in self.chests:
+            chest.draw(screen, cam_x, cam_y)
+
+        if self.nearby_weapons_loot is not None:
+            draw_weapon_tooltip(
+                screen,
+                self.nearby_weapons_loot,
+                self.player.weapon,
+                self.game.assets.fonts["small"],
+                cam_x,
+                cam_y,
+            )
+
+        for proj in self.projectiles:
+            proj.draw(screen, cam_x, cam_y)
+
+        if self.player.hp > 0:
+            self.player.draw(screen, cam_x, cam_y)
+        self.player.draw_player_hearts(screen)
+
+        for ft in self.floating_text:
+            ft.draw(screen, cam_x, cam_y)
+
+        if self.player.hp <= 0 or self.dungeon_complete:
+            won = self.dungeon_complete
+            title = "ROOM CLEARED" if won else "GAME OVER"
+            colour = (90, 230, 120) if won else (235, 70, 70)
+
+            title_surface = self.game.assets.fonts["big"].render(title, False, colour)
+            subtitle_surface = self.game.assets.fonts["small"].render(
+                "Press R to restart | ESC to return to Lobby", True, "white"
+            )
+            screen.blit(title_surface, title_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 25)))
+            screen.blit(subtitle_surface, subtitle_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 25)))
+==> ./states/game_over.py <==
+
+==> ./states/__init__.py <==
+
+==> ./states/pause.py <==
+import pygame
+import pygame_gui
+from PIL import Image,ImageFilter
+from states.base_state import BaseState
+from settings import WIDTH,HEIGHT
+
+class PauseState(BaseState):
+    def __init__(self,game,previous_state):
+        super().__init__(game)
+        self.previous_state = previous_state
+        self.blurred_background = self._create_blurred_background()
+
+        self.ui_manager = pygame_gui.UIManager((WIDTH,HEIGHT))
+
+        panel = pygame_gui.elements.UIPanel(
+            relative_rect=pygame.Rect((0,0), (260,245)),
+            manager = self.ui_manager,
+            anchors={"center":"center"},
+        )
+
+        pygame_gui.elements.UILabel(
+            relative_rect=pygame.Rect((0,16),(200,42)),
+            text = "Game Resumed",
+            manager=self.ui_manager,
+            container=panel,
+            anchors={"centerx":"centerx"},
+        )
+
+        self.resume_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((0,62),(200,42)),
+            text = "Resume",
+            manager=self.ui_manager,
+            container=panel,
+            anchors = {"centerx":"centerx"},
+        )
+
+        self.restart_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((0,116),(200,42)),
+            text = "Restart Room",
+            manager=self.ui_manager,
+            container=panel,
+            anchors={"centerx":"centerx"},
+        )
+
+        self.lobby_button = pygame_gui.elements.UIButton(
+            relative_rect=pygame.Rect((0,170),(200,42)),
+            text="Return to Lobby",
+            manager=self.ui_manager,
+            container=panel,
+            anchors={"centerx":"centerx"},
+        )
+
+    def _create_blurred_background(self):
+        screen = pygame.display.get_surface()
+        snapshot = screen.copy()
+
+        raw_bytes = pygame.image.tobytes(snapshot,"RGB")
+        pil_image = Image.frombytes("RGB", snapshot.get_size(),raw_bytes)
+        pil_blurred = pil_image.filter(ImageFilter.GaussianBlur(radius=6))
+
+        background_surface = pygame.image.frombytes(pil_blurred.tobytes(),pil_blurred.size, "RGB")
+
+        dark_tint = pygame.Surface(snapshot.get_size(),pygame.SRCALPHA)
+        dark_tint.fill((10,10,18,120))
+        background_surface.blit(dark_tint, (0,0))
+        return background_surface
+
+    def handle_events(self, events):
+        for event in events:
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                self.game.state = self.previous_state
+                return
+
+            if event.type == pygame_gui.UI_BUTTON_PRESSED:
+                if event.ui_element == self.resume_button:
+                    self.game.state = self.previous_state
+                elif event.ui_element == self.restart_button:
+                    from states.dungeon import DungeonState
+                    self.game.state = DungeonState(self.game, self.previous_state.level_num)
+                elif event.ui_element == self.lobby_button:
+                    from states.lobby import LobbyState
+                    self.game.state = LobbyState(self.game)
+
+            self.ui_manager.process_events(event)
+
+    def update(self,dt):
+        self.ui_manager.update(dt)
+
+    def draw(self,screen):
+        screen.blit(self.blurred_background, (0,0))
+        self.ui_manager.draw_ui(screen)
+==> ./entities/player.py <==
+import pygame
+from entities.weapon import Weapon
+
+class Player(pygame.sprite.Sprite):
+    def __init__(self,x,y,assets):
+        super().__init__()
+        self.assets =  assets
+
+        self.idle_frames =  self.assets.images["knight_idle"]
+        self.run_frames =  self.assets.images["knight_run"]
+        self.heart_full =  self.assets.images["heart_full"]
+        self.heart_half = self.assets.images["heart_half"]
+        self.heart_empty =  self.assets.images["heart_empty"]
+
+        self.image = self.idle_frames[0]
+        self.rect =  pygame.Rect(x,y,32,32)
+
+        self.pos = pygame.math.Vector2(x,y)
+        self.speed = 300
+
+        #player settings
+        self.hp = 6
+        self.max_hp = 6
+        self.facing_left = False
+        self.shift_lock = False
+        self.invulnerability_timer = 0
+        self.animation_timer = 0
+        self.base_speed = 300
+        self.coins = 0
+        self.effect_timer = 0
+        self.image_index = 0
+
+        self.cooldown = 0.5
+        self.reach = 100
+        self.knockback = 30
+        self.damage = 100
+        self.weapon = Weapon(self.assets.images["sword"],self.damage,self.knockback,self.cooldown,self.reach)
+        
+
+    def handle_events(self,event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_LSHIFT:
+                self.shift_lock = not self.shift_lock
+            
+
+    def take_damage(self,amount):
+        if self.invulnerability_timer <= 0:
+            self.hp = max(0,self.hp - amount)
+            self.invulnerability_timer = 1.0
+
+    def move(self,dt,wall_hitboxes):
+        keys = pygame.key.get_pressed()
+        direction = pygame.math.Vector2(0,0)
+
+        if keys[pygame.K_d]:
+            direction.x += 1
+            if not self.shift_lock:
+                self.facing_left = False
+
+        if keys[pygame.K_a]:
+            direction.x -= 1
+            if not self.shift_lock:
+                self.facing_left = True
+
+        if keys[pygame.K_w]:
+            direction.y -= 1
+        if keys[pygame.K_s]:
+            direction.y += 1
+
+        if direction.length() > 0:
+            direction = direction.normalize()
+
+        #X-things
+        old_x = self.pos.x
+        self.pos.x += direction.x * self.speed * dt
+        self.rect.x = int(self.pos.x)
+        for hitbox in wall_hitboxes:
+            if self.rect.colliderect(hitbox):
+                self.pos.x = old_x
+                self.rect.x = int(self.pos.x)
+
+        #Y-things
+        old_y = self.pos.y
+        self.pos.y += direction.y * self.speed * dt
+        self.rect.y = int(self.pos.y)
+        for hitbox in wall_hitboxes:
+            if self.rect.colliderect(hitbox):
+                self.pos.y = old_y
+                self.rect.y = int(self.pos.y)
+
+    def update(self,dt,wall_hitboxes):
+        self.invulnerability_timer = max(0,self.invulnerability_timer - dt)
+        is_moving = (
+            pygame.key.get_pressed()[pygame.K_a]
+            or pygame.key.get_pressed()[pygame.K_w]
+            or pygame.key.get_pressed()[pygame.K_s]
+            or pygame.key.get_pressed()[pygame.K_d]
+        )
+        self.move(dt,wall_hitboxes)
+        self.animate(dt,is_moving)
+        self.weapon.update(dt)
+        self.effect_timer = max(0,self.effect_timer - dt)
+        self.speed = self.base_speed + 120 if self.effect_timer > 0 else self.base_speed
+
+    def animate(self,dt,is_moving):
+        frames = self.run_frames if is_moving else self.idle_frames
+
+        self.animation_timer += dt
+        if self.animation_timer >=0.15:
+            self.animation_timer = 0
+            self.image_index = (self.image_index + 1) % len(frames)
+
+        current_frame = frames[self.image_index]
+        if self.facing_left:
+            current_frame = pygame.transform.flip(current_frame, True, False)
+
+        self.image = current_frame
+
+    def draw_player_hearts(self,screen):
+        total_hearts = self.max_hp // 2
+        for i in range(total_hearts):
+            x = 20 + i * 32
+            y = 18
+            heart_hp =  self.hp - i * 2
+
+            if heart_hp >= 2:
+                screen.blit(self.heart_full,(x,y))
+            elif heart_hp == 1:
+                screen.blit(self.heart_half,(x,y))
+            else:
+                screen.blit(self.heart_empty,(x,y))   
+
+    def draw(self,screen,camera_x,camera_y):
+        image_rect = self.image.get_rect(midbottom = self.rect.midbottom)
+        if self.invulnerability_timer <= 0 or int(self.invulnerability_timer * 15) % 2 == 0:
+            screen.blit(self.image,image_rect.move(-camera_x,-camera_y))
+        self.weapon.draw(screen, self.rect, self.facing_left, camera_x, camera_y)
+        
+
+==> ./entities/enemy.py <==
+import pygame
+from PIL import Image
+from pathfinding.core.grid import Grid
+from pathfinding.core.diagonal_movement import DiagonalMovement
+from pathfinding.finder.a_star import AStarFinder
+from settings import TILE_SIZE
+
+
+def make_white_flash(surface: pygame.Surface) -> pygame.Surface:
+    raw = pygame.image.tostring(surface, "RGBA", False)
+    pil_img = Image.frombytes("RGBA", surface.get_size(), raw)
+    _, _, _, alpha = pil_img.split()
+    white = Image.new("L", surface.get_size(), 255)
+    flash_img = Image.merge("RGBA", (white, white, white, alpha))
+    return pygame.image.fromstring(flash_img.tobytes(), flash_img.size, "RGBA").convert_alpha()
+
+
+class Enemy(pygame.sprite.Sprite):
+    def __init__(self, x, y, assets, max_hp, speed, damage):
+        super().__init__()
+        self.assets = assets
+        self.idle_frames = self.assets.images["monster_idle"]
+        self.run_frames = self.assets.images["monster_run"]
+
+        self.idle_flash = [make_white_flash(f) for f in self.idle_frames]
+        self.run_flash = [make_white_flash(f) for f in self.run_frames]
+
+        self.image = self.idle_frames[0]
+        self.rect = pygame.Rect(x, y, 32, 32)
+        self.pos = pygame.math.Vector2(x, y)
+
+        self.max_hp = max_hp
+        self.speed = speed
+        self.damage = damage
+        self.hp = max_hp
+
+        self.facing_left = False
+        self.animation_timer = 0.0
+        self.image_index = 0
+
+        self.path = []
+        self.path_timer = 0.0
+        self.hit_flash_timer = 0.0
+
+    def take_damage(self, amount, knockback_x, wall_hitboxes):
+        self.hp = max(0, self.hp - amount)
+        self.hit_flash_timer = 0.12
+
+        test_rect = self.rect.move(knockback_x, 0)
+        if not any(test_rect.colliderect(w) for w in wall_hitboxes):
+            self.pos.x += knockback_x
+            self.rect.x = int(self.pos.x)
+
+        if self.hp <= 0:
+            self.kill()
+
+    def _get_walkable_node(self, grid, col, row):
+        node = grid.node(col, row)
+        if node.walkable:
+            return node
+        for dc in (-1, 0, 1):
+            for dr in (-1, 0, 1):
+                nc, nr = col + dc, row + dr
+                if 0 <= nc < grid.width and 0 <= nr < grid.height:
+                    neighbor = grid.node(nc, nr)
+                    if neighbor.walkable:
+                        return neighbor
+        return node
+
+    def _recalculate_path(self, player_rect, grid_matrix):
+        rows = len(grid_matrix)
+        cols = len(grid_matrix[0])
+
+        start_col = max(0, min(cols - 1, self.rect.centerx // TILE_SIZE))
+        start_row = max(0, min(rows - 1, self.rect.centery // TILE_SIZE))
+        end_col = max(0, min(cols - 1, player_rect.centerx // TILE_SIZE))
+        end_row = max(0, min(rows - 1, player_rect.centery // TILE_SIZE))
+
+        if (start_col, start_row) == (end_col, end_row):
+            self.path = []
+            return
+
+        grid = Grid(matrix=grid_matrix)
+        start_node = self._get_walkable_node(grid, start_col, start_row)
+        end_node = self._get_walkable_node(grid, end_col, end_row)
+
+        finder = AStarFinder(diagonal_movement=DiagonalMovement.only_when_no_obstacle)
+        found_path, _ = finder.find_path(start_node, end_node, grid)
+        self.path = [
+            (n.x if hasattr(n, "x") else n[0], n.y if hasattr(n, "y") else n[1])
+            for n in found_path[1:]
+        ]
+
+    def move_toward_player(self, dt, player_rect, wall_hitboxes, grid_matrix=None):
+        my_center = pygame.math.Vector2(self.rect.center)
+        player_center = pygame.math.Vector2(player_rect.center)
+        distance = my_center.distance_to(player_center)
+
+        is_moving = False
+        if 35 < distance < 450:
+            direction = pygame.math.Vector2(0, 0)
+
+            if grid_matrix and distance > TILE_SIZE * 1.5:
+                self.path_timer -= dt
+                if self.path_timer <= 0:
+                    self.path_timer = 0.2
+                    self._recalculate_path(player_rect, grid_matrix)
+
+                if self.path:
+                    next_col, next_row = self.path[0]
+                    target = pygame.math.Vector2(
+                        next_col * TILE_SIZE + TILE_SIZE // 2,
+                        next_row * TILE_SIZE + TILE_SIZE // 2,
+                    )
+                    step = target - my_center
+                    if step.length() < 8:
+                        self.path.pop(0)
+                    elif step.length() > 0:
+                        direction = step.normalize()
+                else:
+                    direction = (player_center - my_center).normalize()
+            else:
+                direction = (player_center - my_center).normalize()
+
+            if direction.length() > 0:
+                is_moving = True
+
+                old_x = self.pos.x
+                self.pos.x += direction.x * self.speed * dt
+                self.rect.x = int(self.pos.x)
+                for hitbox in wall_hitboxes:
+                    if self.rect.colliderect(hitbox):
+                        self.pos.x = old_x
+                        self.rect.x = int(self.pos.x)
+
+                old_y = self.pos.y
+                self.pos.y += direction.y * self.speed * dt
+                self.rect.y = int(self.pos.y)
+                for hitbox in wall_hitboxes:
+                    if self.rect.colliderect(hitbox):
+                        self.pos.y = old_y
+                        self.rect.y = int(self.pos.y)
+
+        if player_rect.centerx < self.rect.centerx - 5:
+            self.facing_left = True
+        elif player_rect.centerx > self.rect.centerx + 5:
+            self.facing_left = False
+
+        return is_moving
+
+    def separate(self,enemies,wall_hitboxes,dt):
+        my_center = pygame.math.Vector2(self.rect.center)
+        for other in enemies:
+            if other is self:
+                continue
+            other_center = pygame.math.Vector2(other.rect.center)
+            diff = my_center - other_center
+            distance = diff.length()
+
+            if distance < 30:
+                push_dir = diff.normalize() if distance > 0 else pygame.math.Vector2(1,0)
+                push = push_dir * 90 * dt
+
+                old_x = self.pos.x
+                self.pos.x += push.x
+                self.rect.x = int(self.pos.x)
+                if any(self.rect.colliderect(w) for w in wall_hitboxes):
+                    self.pos.x = old_x
+                    self.rect.x = int(self.pos.x)
+
+                old_y = self.pos.y
+                self.pos.y += push.y
+                self.rect.y = int(self.pos.y)
+                if any(self.rect.colliderect(w) for w in wall_hitboxes):
+                    self.pos.y = old_y
+                    self.rect.y = int(self.pos.y)
+
+
+    def animate(self, dt, is_moving):
+        use_flash = self.hit_flash_timer > 0
+        if is_moving:
+            frames = self.run_flash if use_flash else self.run_frames
+        else:
+            frames = self.idle_flash if use_flash else self.idle_frames
+
+        self.animation_timer += dt
+        if self.animation_timer >= 0.15:
+            self.animation_timer = 0.0
+            self.image_index = (self.image_index + 1) % len(frames)
+
+        current_frame = frames[self.image_index % len(frames)]
+        if self.facing_left:
+            current_frame = pygame.transform.flip(current_frame, True, False)
+
+        self.image = current_frame
+
+    def update(self, dt, player_rect, wall_hitboxes, grid_matrix=None):
+        if self.hit_flash_timer > 0:
+            self.hit_flash_timer = max(0.0, self.hit_flash_timer - dt)
+        is_moving = self.move_toward_player(dt, player_rect, wall_hitboxes, grid_matrix)
+        self.animate(dt, is_moving)
+
+    def draw(self, screen, camera_x, camera_y):
+        image_rect = self.image.get_rect(midbottom=self.rect.midbottom).move(-camera_x, -camera_y)
+        screen.blit(self.image, image_rect)
+
+        hp_bar_width = 50
+        hp_bar_height = 10
+        hp_bar_x = image_rect.centerx - hp_bar_width // 2
+        hp_bar_y = image_rect.top - 10
+        current_width = int(hp_bar_width * (self.hp / self.max_hp))
+
+        pygame.draw.rect(screen, (60, 20, 20), (hp_bar_x, hp_bar_y, hp_bar_width, hp_bar_height))
+        pygame.draw.rect(screen, (200, 40, 40), (hp_bar_x, hp_bar_y, current_width, hp_bar_height))
+        pygame.draw.rect(screen, "black", (hp_bar_x, hp_bar_y, hp_bar_width, hp_bar_height), 2)
+==> ./entities/weapon.py <==
+import random
+import pygame
+from entities.projectiles import Projectile
+
+RARITIES = {
+    "Common": {"colour": (210, 210, 210), "damage_multiplier": 1.0, "cooldown_multiplier": 1.0, "weight": 50},
+    "Rare": {"colour": (80, 170, 255), "damage_multiplier": 1.25, "cooldown_multiplier": 0.92, "weight": 30},
+    "Epic": {"colour": (190, 90, 255), "damage_multiplier": 1.5, "cooldown_multiplier": 0.85, "weight": 15},
+    "Legendary": {"colour": (255, 195, 40), "damage_multiplier": 1.85, "cooldown_multiplier": 0.75, "weight": 5},
+}
+
+WEAPONS_DATA = {
+    "sword": {
+        "type": "melee",
+        "name": "Knight Sword",
+        "image_key": "sword",
+        "damage": 100,
+        "knockback": 30,
+        "cooldown": 0.50,
+        "reach": 100,
+    },
+    "katana": {
+        "type": "melee",
+        "name": "Katana",
+        "image_key": "katana",
+        "damage": 85,
+        "knockback": 22,
+        "cooldown": 0.28,
+        "reach": 130,
+    },
+    "bow": {
+        "type": "ranged",
+        "name": "Hunter Bow",
+        "image_key": "bow",
+        "active_image_key": "bow_drawn",
+        "proj_image_key": "arrow",
+        "rotate_proj": True,
+        "damage": 75,
+        "knockback": 15,
+        "cooldown": 0.42,
+        "proj_speed": 520,
+    },
+    "wand": {
+        "type": "ranged",
+        "name": "Arcane Wand",
+        "image_key": "wand",
+        "proj_image_key": "orb",
+        "rotate_proj": False,
+        "damage": 115,
+        "knockback": 12,
+        "cooldown": 0.65,
+        "proj_speed": 360,
+    },
+}
+
+
+def create_random_weapon(assets,weapon_key = None ):
+    if weapon_key is None:
+        weapon_key = random.choice(list(WEAPONS_DATA.keys()))
+    base = WEAPONS_DATA[weapon_key]
+
+    rarity_names = list(RARITIES.keys())
+    weights = [RARITIES[i]["weight"] for i in rarity_names]
+    rarity = random.choices(rarity_names, weights=weights, k=1)[0]
+    rarity_data = RARITIES[rarity]
+
+    damage = int(base["damage"] * rarity_data["damage_multiplier"])
+    cooldown = round(base["cooldown"] * rarity_data["cooldown_multiplier"], 2)
+    image = assets.images[base["image_key"]]
+    active_image = assets.images.get(base.get("active_image_key"))
+
+    if base.get("type") == "ranged":
+        return RangedWeapon(
+            image=image,
+            proj_image=assets.images[base["proj_image_key"]],
+            damage=damage,
+            knockback=base["knockback"],
+            cooldown=cooldown,
+            proj_speed=base["proj_speed"],
+            name=base["name"],
+            rarity=rarity,
+            colour=rarity_data["colour"],
+            rotate_proj=base.get("rotate_proj", True),
+            active_image=active_image,
+        )
+
+    return Weapon(
+        image=image,
+        damage=damage,
+        knockback=base["knockback"],
+        cooldown=cooldown,
+        reach=base["reach"],
+        name=base["name"],
+        rarity=rarity,
+        colour=rarity_data["colour"],
+        active_image=active_image,
+    )
+
+
+class Weapon:
+    def __init__(self, image, damage, knockback, cooldown, reach, name="Knight Sword", rarity="Common", colour=(210, 210, 210), active_image=None):
+        self.image = image
+        self.active_image = active_image if active_image is not None else image
+        self.damage = damage
+        self.knockback = knockback
+        self.cooldown = cooldown
+        self.reach = reach
+        self.name = name
+        self.rarity = rarity
+        self.colour = colour
+        self.is_ranged = False
+
+        self.attack_timer = 0
+        self.cooldown_timer = 0
+        self.attack_duration = 0.5
+        self.hit_window = self.attack_duration / 2
+        self.has_hit = False
+
+    def attack(self):
+        if self.cooldown_timer <= 0:
+            self.attack_timer = self.attack_duration
+            self.cooldown_timer = self.cooldown
+            self.has_hit = False
+            return True
+        return False
+
+    def should_do_damge(self):
+        if self.is_ranged:
+            return False
+        if 0 < self.attack_timer <= self.hit_window and not self.has_hit:
+            self.has_hit = True
+            return True
+        return False
+
+    def update(self, dt):
+        self.attack_timer = max(0, self.attack_timer - dt)
+        self.cooldown_timer = max(0, self.cooldown_timer - dt)
+
+    def get_hitbox(self, player_rect, facing_left):
+        width = self.reach
+        height = 52
+        if facing_left:
+            return pygame.Rect(player_rect.left - (width - 4), player_rect.top - 10, width, height)
+        return pygame.Rect(player_rect.right - 4, player_rect.top - 10, width, height)
+
+    def draw(self, screen, player_rect, facing_left, camera_x, camera_y):
+        base_image = self.active_image if self.attack_timer > 0 else self.image
+        image = pygame.transform.flip(base_image, True, False) if facing_left else base_image
+
+        if self.attack_timer > 0:
+            angle = -65 if self.attack_timer > 0.25 else -105
+            offset_x = 32
+            offset_y = 2
+        else:
+            angle = -22
+            offset_x = 14
+            offset_y = -4
+
+        if facing_left:
+            angle = -angle
+            offset_x = -offset_x
+
+        rotated_sword = pygame.transform.rotate(image, angle)
+        sword_rect = rotated_sword.get_rect(center=(player_rect.centerx + offset_x, player_rect.centery + offset_y))
+        screen.blit(rotated_sword, sword_rect.move(-camera_x, -camera_y))
+
+        if self.cooldown > 0:
+            bar_w = 30
+            bar_h = 6
+            bar_x = player_rect.centerx - bar_w // 2 - camera_x
+            bar_y = player_rect.top - 55 - camera_y
+
+            progress = 1 - (self.cooldown_timer / self.cooldown)
+            pygame.draw.rect(screen, (30, 30, 30), (bar_x, bar_y, bar_w, bar_h))
+            pygame.draw.rect(screen, "white", (bar_x, bar_y, int(bar_w * progress), bar_h))
+
+
+class RangedWeapon(Weapon):
+    def __init__(self, image, proj_image, damage, knockback, cooldown, proj_speed, name, rarity="Common", colour=(210, 210, 210), rotate_proj=True, active_image=None):
+        super().__init__(image, damage, knockback, cooldown, reach=0, name=name, rarity=rarity, colour=colour, active_image=active_image)
+        self.is_ranged = True
+        self.proj_image = proj_image
+        self.proj_speed = proj_speed
+        self.rotate_proj = rotate_proj
+
+    def spawn_projectile(self, origin_pos, target_pos):
+        return Projectile(
+            x=origin_pos[0],
+            y=origin_pos[1],
+            target_x=target_pos[0],
+            target_y=target_pos[1],
+            image=self.proj_image,
+            speed=self.proj_speed,
+            damage=self.damage,
+            knockback=self.knockback,
+            colour=self.colour,
+            rotate=self.rotate_proj,
+        )
+==> ./entities/chest.py <==
+import random
+import pygame
+from entities.weapon import create_random_weapon
+
+
+class Loot:
+    def __init__(self, x, y, loot_type, assets,weapon = None):
+        offset_x = random.randint(-24, 24)
+        offset_y = random.randint(8, 28)
+        self.rect = pygame.Rect(x + offset_x, y + offset_y, 32, 32)
+        self.loot_type = loot_type
+        self.weapon = weapon
+
+        if self.weapon is not None:
+            self.frames = [self.weapon.image]
+        else:
+            loaded = assets.images[loot_type]
+            self.frames = loaded if isinstance(loaded,list) else [loaded]
+
+        self.frames_index = 0
+        self.animation_timer = 0
+
+    def update(self, dt):
+        if len(self.frames) > 1:
+            self.animation_timer += dt
+            if self.animation_timer >= 0.12:
+                self.animation_timer = 0
+                self.frames_index = (self.frames_index + 1) % len(self.frames)
+
+    def apply(self, player, assets):
+        if self.weapon is not None:
+            player.weapon = self.weapon
+        elif self.loot_type == "red_flask":
+            player.hp = min(player.max_hp, player.hp + 2)
+        elif self.loot_type == "green_flask":
+            player.max_hp += 2
+            player.hp += 2
+        elif self.loot_type == "yellow_flask":
+            player.effect_timer = 8.0
+        elif self.loot_type == "blue_flask":
+            player.weapon.cooldown = max(0.15, player.weapon.cooldown - 0.08)
+        elif self.loot_type == "coin":
+            player.coins += 1
+
+    def draw(self, screen, camera_x, camera_y):
+            if self.weapon is not None:
+                center = (self.rect.centerx - camera_x, self.rect.centery - camera_y)
+                pygame.draw.circle(screen,self.weapon.colour,center,18,2)
+    
+            current_image = self.frames[self.frames_index]
+            image_rect = current_image.get_rect(center = self.rect.center)
+            screen.blit(current_image,image_rect.move(-camera_x,-camera_y))
+
+class Chest:
+    def __init__(self, x, y, assets):
+        self.rect = pygame.Rect(x, y, 32, 32)
+        self.is_open = False
+        self.loot_type = random.choice(["red_flask", "green_flask", "yellow_flask", "blue_flask", "coin", "weapon"])
+        self.assets = assets
+        self.frame_index = 0
+        self.animation_timer = 0
+        self.frames = assets.images["chest_full"]
+
+    def update(self, dt):
+        if self.is_open and self.frame_index < len(self.frames) - 1:
+            self.animation_timer += dt
+            if self.animation_timer >= 0.1:
+                self.animation_timer = 0
+                self.frame_index += 1
+
+    def open(self):
+        self.is_open = True
+        weapon = create_random_weapon(self.assets) if self.loot_type == "weapon" else None
+        return Loot(self.rect.centerx - 16, self.rect.bottom + 8, self.loot_type, self.assets,weapon=weapon)
+
+    def draw(self, screen, camera_x, camera_y):
+        screen.blit(self.frames[self.frame_index], (self.rect.x - camera_x, self.rect.y - camera_y))
+==> ./entities/loot.py <==
+
+==> ./entities/__init__.py <==
+
+==> ./entities/projectiles.py <==
+import pygame
+
+class Projectile:
+    def __init__(self,x,y,target_x,target_y,image,speed,damage,knockback,colour,rotate=True,lifetime=2.5):
+        self.pos = pygame.math.Vector2(x,y)
+        self.damage = damage
+        self.knockback = knockback
+        self.colour = colour
+        self.rotate = rotate
+        self.lifetime = lifetime
+        self.alive = True
+
+        self.frames = image if isinstance(image,list) else [image]
+        self.frame_index = 0
+        self.animation_timer = 0.0
+
+        direction = pygame.math.Vector2(target_x - x,target_y - y)
+        if direction.length() > 0:
+            direction = direction.normalize()
+        else:
+            direction = pygame.math.Vector2(1,0)
+
+        self.velocity = direction * speed
+        self.angle = pygame.math.Vector2(1,0).angle_to(direction)
+
+        self.rect = self.frames[0].get_rect(center = (int(self.pos.x), int(self.pos.y)))
+
+    def update(self,dt,wall_hitboxes):
+        self.pos += self.velocity * dt
+        self.rect.center = (int(self.pos.x),int(self.pos.y))
+
+        self.animation_timer += dt
+        if self.animation_timer >= 0.08:
+            self.animation_timer = 0.0
+            self.frame_index = (self.frame_index + 1) % len(self.frames)
+
+        self.lifetime -= dt
+        if self.lifetime <= 0 or any (self.rect.colliderect(w) for w in wall_hitboxes):
+            self.alive = False
+
+    def draw(self,screen,camera_x, camera_y):
+        current_image = self.frames[self.frame_index]
+        if self.rotate:
+            current_image = pygame.transform.rotate(current_image, -self.angle)
+
+        image_rect = current_image.get_rect(center=(int(self.pos.x - camera_x), int(self.pos.y - camera_y)))
+        screen.blit(current_image, image_rect)
+==> ./world/level.py <==
+import pygame
+import pytmx
+import pyscroll
+from settings import HEIGHT,WIDTH, TILE_SIZE
+
+class Level:
+
+    def __init__(self,tmx_path, assets = None):
+        self.assets =  assets
+        self.tmx_data = pytmx.util_pygame.load_pygame(tmx_path)
+
+        original_tile_width = self.tmx_data.tilewidth
+        self.scale = TILE_SIZE / original_tile_width
+
+        for idx,image in enumerate(self.tmx_data.images):
+            if isinstance(image,pygame.Surface):
+                new_width = int(image.get_width() * self.scale)
+                new_height = int(image.get_height() * self.scale)
+                self.tmx_data.images[idx] = pygame.transform.scale(image,(new_width,new_height))
+
+        self.tmx_data.tilewidth = TILE_SIZE
+        self.tmx_data.tileheight = TILE_SIZE
+
+        self.width = self.tmx_data.width * TILE_SIZE
+        self.height =  self.tmx_data.height * TILE_SIZE
+
+        self.wall_hitboxes = []
+        self.player_start = (TILE_SIZE * 2, TILE_SIZE * 2)
+        self.monster_spawns = []
+        self.chest_spawns = []
+        self.portal_pos = None
+
+        self.grid_matrix =  [[1 for _ in range(self.tmx_data.width)] for _ in range(self.tmx_data.height)]
+
+        self.parse_layers()
+
+        map_data = pyscroll.data.TiledMapData(self.tmx_data)
+        self.map_layer = pyscroll.BufferedRenderer(map_data,(WIDTH,HEIGHT))
+        self.map_layer.center(self.player_start)
+
+    def parse_layers(self):
+        for layer in self.tmx_data.visible_layers:
+            if isinstance(layer,pytmx.TiledTileLayer):
+                if layer.name.strip().lower() == "walls":
+                    for x,y,gid in layer:
+                        if gid!= 0:
+                            rect = pygame.Rect(x*TILE_SIZE,y*TILE_SIZE,TILE_SIZE,TILE_SIZE)
+                            self.wall_hitboxes.append(rect)
+                            self.grid_matrix[y][x] = 0
+            elif isinstance(layer,pytmx.TiledObjectGroup):
+                for obj in layer:
+                    name = (obj.name or obj.type or "").strip().lower()
+                    px = int(obj.x * self.scale)
+                    py = int(obj.y * self.scale)
+
+                    if name == "player":
+                        self.player_start = (px,py)
+                    elif name == "monster":
+                        self.monster_spawns.append((px,py))
+                    elif name == "chest":
+                        self.chest_spawns.append((px,py))
+                    elif name == "portal":
+                        self.portal_pos = (px,py)
+
+    @property
+    def camera_x(self):
+        return self.map_layer.view_rect.x
+
+    @property
+    def camera_y(self):
+        return self.map_layer.view_rect.y
+
+    def update_camera(self,target_center):
+        self.map_layer.center(target_center)
+
+    def draw(self,screen):
+        self.map_layer.draw(screen,screen.get_rect())
+==> ./world/camera.py <==
+import pygame
+from settings import WIDTH,HEIGHT
+
+class Camera:
+    def __init__(self,map_width,map_height):
+        self.x = 0
+        self.y = 0
+        self.map_width = map_width
+        self.map_height =  map_height
+
+    def update(self,dt,target_rect):
+        target_x =  target_rect.centerx - WIDTH // 2
+        target_y = target_rect.centery - HEIGHT // 2
+
+        self.x += (target_x - self.x) * 8 * dt
+        self.y += (target_y - self.y) * 8 * dt
+
+        self.x = pygame.math.clamp(self.x,0,max(0,self.map_width - WIDTH))
+        self.y = pygame.math.clamp(self.y,0,max(0,self.map_height - HEIGHT))
+==> ./world/pathfinding.py <==
+
+==> ./world/__init__.py <==
+
+==> ./world/portal.py <==
+import pygame
+import math
+
+class Portal:
+    def __init__(self,x,y):
+        self.rect = pygame.Rect(x,y,48,48)
+        self.is_active = False
+        self.pulse_timer = 0
+
+    def update(self,dt):
+        self.pulse_timer += dt
+
+    def draw(self,screen,camera_x,camera_y):
+        center = (self.rect.centerx - camera_x, self.rect.centery - camera_y)
+
+        if self.is_active == False:
+            pygame.draw.circle(screen,(70,70,70),center,22)
+            pygame.draw.circle(screen,(40,40,45),center,14)
+
+        else:
+            pulse = int(math.sin(self.pulse_timer * 6)* 3)
+            pygame.draw.circle(screen,(140,50,220),center,24 + pulse)
+            pygame.draw.circle(screen,(90,220,255),center,14 + pulse)
+
+==> ./ui/floating_text.py <==
+import pygame
+import pytweening
+
+class Floating_text:
+    def __init__(self,x,y,text,colour,font,duration = 1.0):
+        self.x = x
+        self.start_y = y
+        self.end_y = y - 55
+        
+        self.y = y
+
+        self.elapsed = 0.0
+        self.duration = duration
+        self.finished = False
+
+        self.image = font.render(text,True,colour).convert_alpha()
+
+    def update(self,dt):
+        self.elapsed = min(self.duration, self.elapsed + dt)
+        self.progress = self.elapsed / self.duration
+        self.eased = pytweening.easeOutCubic(self.progress)
+        self.y = self.start_y + (self.end_y - self.start_y) * self.eased
+
+        if self.progress > 0.7:
+            fade = (self.progress - 0.7) /0.3
+            self.image.set_alpha(max(0,int(255 * (1-fade))))
+
+        if self.elapsed >= self.duration:
+            self.finished = True
+
+    def draw(self,screen,camera_x,camera_y):
+        text_rect = self.image.get_rect(center = (self.x - camera_x, self.y - camera_y))
+        screen.blit(self.image, text_rect)
+==> ./ui/tooltip.py <==
+import pygame
+from settings import WIDTH
+
+def draw_weapon_tooltip(screen,loot,equipped_weapon,font,camera_x,camera_y):
+    w = loot.weapon
+    if w is None:
+        return
+
+    damage_difference = w.damage - equipped_weapon.damage
+    damage_sign = "+" if damage_difference > 0 else ""
+    damage_colour = (90,230,120) if damage_difference > 0 else ((235,85,85) if damage_difference < 0 else (180,180,180))
+
+    cooldown_difference = round(w.cooldown - equipped_weapon.cooldown, 2)
+    cooldown_sign = "+" if cooldown_difference > 0 else ""
+
+    cooldown_colour = (90,230,120) if cooldown_difference < 0 else ((235,85,85) if cooldown_difference > 0 else (180,180,180))
+
+    lines = [
+        (f"{w.rarity} {w.name}", w.colour),
+        (f"DMG: {w.damage}({damage_sign}{damage_difference})",damage_colour),
+        (f"Cooldown: {w.cooldown}s ({cooldown_sign}{cooldown_difference})", cooldown_colour),
+        (f"[E] Swap Weapon", (255,255,110)),
+    ]
+
+    rendered = [font.render(text,True,colour) for text,colour in lines]
+    padding = 10
+    line_gap = 4
+    box_width = max(surf.get_width() for surf in rendered) + padding * 2
+    box_height = sum(surf.get_height() for surf in rendered) + line_gap * (len(rendered) - 1) + padding * 2
+
+    screen_x = loot.rect.centerx - camera_x - box_width //2
+    screen_y = loot.rect.top - camera_y - box_height - 14
+
+    screen_x = max(8,min(WIDTH - box_width - 8, screen_x))
+    screen_y = max(8, screen_y)
+
+    panel = pygame.Surface((box_width,box_height), pygame.SRCALPHA)
+    panel.fill((18,18,24,215))
+    pygame.draw.rect(panel,w.colour,(0,0,box_width,box_height),2, border_radius=6)
+
+    current_y = padding
+    for surf in rendered:
+        panel.blit(surf,(padding,current_y))
+        current_y += surf.get_height() + line_gap
+
+    screen.blit(panel,(screen_x,screen_y))

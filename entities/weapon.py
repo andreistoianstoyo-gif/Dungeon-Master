@@ -7,6 +7,7 @@ RARITIES = {
     "Rare": {"colour": (80, 170, 255), "damage_multiplier": 1.25, "cooldown_multiplier": 0.92, "weight": 30},
     "Epic": {"colour": (190, 90, 255), "damage_multiplier": 1.5, "cooldown_multiplier": 0.85, "weight": 15},
     "Legendary": {"colour": (255, 195, 40), "damage_multiplier": 1.85, "cooldown_multiplier": 0.75, "weight": 5},
+    "Mythic": {"colour": (45, 195, 200), "damage_multiplier": 2.20, "cooldown_multiplier": 0.60, "weight": 1},
 }
 
 WEAPONS_DATA = {
@@ -28,6 +29,15 @@ WEAPONS_DATA = {
         "cooldown": 0.28,
         "reach": 130,
     },
+    "dagger": {
+            "type": "melee",
+            "name": "Dagger",
+            "image_key": "dagger",
+            "damage": 30,
+            "knockback": 10,
+            "cooldown": 0.15,
+            "reach": 100,
+        },
     "bow": {
         "type": "ranged",
         "name": "Hunter Bow",
@@ -112,7 +122,7 @@ class Weapon:
 
         self.attack_timer = 0
         self.cooldown_timer = 0
-        self.attack_duration = 0.5
+        self.attack_duration = min(0.5, cooldown * 0.8)
         self.hit_window = self.attack_duration / 2
         self.has_hit = False
 
@@ -196,3 +206,30 @@ class RangedWeapon(Weapon):
             colour=self.colour,
             rotate=self.rotate_proj,
         )
+
+    def draw(self, screen, player_rect, facing_left, camera_x, camera_y):
+            base_image = self.active_image if self.attack_timer > 0 else self.image
+            image = pygame.transform.flip(base_image, True, False) if facing_left else base_image
+
+            if self.attack_timer > 0:
+                offset_x = 10
+                offset_y = 2
+            else:
+                offset_x = 14
+                offset_y = -4
+    
+            if facing_left:
+                offset_x = -offset_x
+            
+            bow_rect = image.get_rect(center=(player_rect.centerx + offset_x,player_rect.centery + offset_y))
+            screen.blit(image,  bow_rect.move(-camera_x,-camera_y))
+    
+            if self.cooldown > 0:
+                bar_w = 30
+                bar_h = 6
+                bar_x = player_rect.centerx - bar_w // 2 - camera_x
+                bar_y = player_rect.top - 55 - camera_y
+    
+                progress = 1 - (self.cooldown_timer / self.cooldown)
+                pygame.draw.rect(screen, (30, 30, 30), (bar_x, bar_y, bar_w, bar_h))
+                pygame.draw.rect(screen, "white", (bar_x, bar_y, int(bar_w * progress), bar_h))

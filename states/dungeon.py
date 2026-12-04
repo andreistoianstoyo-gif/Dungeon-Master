@@ -101,6 +101,9 @@ class DungeonState(BaseState):
                 elif event.key == pygame.K_4:
                     from entities.weapon import create_random_weapon
                     self.player.weapon = create_random_weapon(self.game.assets, "wand")
+                elif event.key == pygame.K_5:
+                    from entities.weapon import create_random_weapon
+                    self.player.weapon = create_random_weapon(self.game.assets, "dagger")
 
             if not game_over:
                 self.player.handle_events(event)

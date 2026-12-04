@@ -1,7 +1,7 @@
 import pygame
 
 class Projectile:
-    def __init__(self,x,y,target_x,target_y,image,speed,damage,knockback,colour,rotate=True,lifetime=2.5):
+    def __init__(self,x,y,target_x,target_y,image,speed,damage,knockback,colour,rotate=True,lifetime=1.2):
         self.pos = pygame.math.Vector2(x,y)
         self.damage = damage
         self.knockback = knockback
@@ -41,7 +41,7 @@ class Projectile:
     def draw(self,screen,camera_x, camera_y):
         current_image = self.frames[self.frame_index]
         if self.rotate:
-            current_image = pygame.transform.rotate(current_image, -self.angle)
+            current_image = pygame.transform.rotate(current_image, -self.angle-90)
 
         image_rect = current_image.get_rect(center=(int(self.pos.x - camera_x), int(self.pos.y - camera_y)))
         screen.blit(current_image, image_rect)

@@ -40,7 +40,7 @@ class AssetManager:
         self.images["chest_mimic"] = self.load_animation(("assets/sprites/chest"),("chest_mimic_open_anim"),3,scale_factor=3)
         self.images["coin"] = self.load_animation(("assets/sprites/chest"),("coin_anim"),4,scale_factor=3)
         #hearts and swords stuff
-        
+        self.images["dagger"] = self.load_image("assets/tileset/frames/weapon_knife.png", size = (32,32))
         self.images["orb"] = self.load_image("assets/tileset/frames/skull.png", size = (32,32))
         self.images["arrow"] = self.load_image("assets/tileset/frames/weapon_arrow.png", size = (32,32))
         self.images["wand"] = self.load_image("assets/tileset/frames/weapon_red_magic_staff.png", size = (28,60))
@@ -55,39 +55,7 @@ class AssetManager:
         self.images["yellow_flask"] = self.load_image("assets/sprites/sword/flask_yellow.png", size = (32,32))
         self.images["bow"] = self.load_image("assets/tileset/frames/weapon_bow.png", scale_factor=3)
         self.images["bow_drawn"] = self.load_image("assets/tileset/frames/weapon_bow_2.png", scale_factor=3)
-
-        self.images["walls"] = {
-            "c": self.load_image("assets/background/walls/wall_outer_front_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "v": self.load_image("assets/background/walls/wall_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "j": self.load_image("assets/background/walls/wall_outer_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "o": self.load_image("assets/background/walls/wall_outer_mid_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "q": self.load_image("assets/background/walls/wall_outer_top_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "O": self.load_image("assets/background/walls/wall_outer_mid_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "W": self.load_image("assets/background/walls/wall_mid.png", size=(TILE_SIZE, TILE_SIZE)),
-            "H": self.load_image("assets/background/walls/wall_hole_1.png", size=(TILE_SIZE, TILE_SIZE)),
-            "A": self.load_image("assets/background/walls/wall_top_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "D": self.load_image("assets/background/walls/wall_top_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "T": self.load_image("assets/background/walls/wall_top_mid.png", size=(TILE_SIZE, TILE_SIZE)),
-            "Q": self.load_image("assets/background/walls/wall_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "Z": self.load_image("assets/background/walls/wall_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "L": self.load_image("assets/background/walls/wall_edge_mid_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "R": self.load_image("assets/background/walls/wall_edge_mid_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "1": self.load_image("assets/background/walls/wall_edge_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "2": self.load_image("assets/background/walls/wall_edge_right.png", size=(TILE_SIZE, TILE_SIZE)),
-            "3": self.load_image("assets/background/walls/wall_edge_bottom_left.png", size=(TILE_SIZE, TILE_SIZE)),
-            "4": self.load_image("assets/background/walls/wall_edge_bottom_right.png", size=(TILE_SIZE, TILE_SIZE)),
-        }
-
         self.images["monster_idle"] = self.load_animation(("assets/sprites/monster"),("big_demon_idle_anim"),4,scale_factor=2)
         self.images["monster_run"] = self.load_animation(("assets/sprites/monster"),("big_demon_run_anim"),4,scale_factor=2)
 
-        self.images["floors"] = [
-            self.load_image(("assets/background/floor_1.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_2.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_3.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_4.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_5.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_6.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_7.png"), size = (TILE_SIZE,TILE_SIZE)),
-            self.load_image(("assets/background/floor_8.png"), size = (TILE_SIZE,TILE_SIZE)),
-        ]
+        
