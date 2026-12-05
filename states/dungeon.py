@@ -39,7 +39,7 @@ class DungeonState(BaseState):
 
         self.enemies = pygame.sprite.Group()
         for spawn_x, spawn_y in self.level.monster_spawns:
-            monster = Enemy(spawn_x, spawn_y, self.game.assets, max_hp=100, speed=60, damage=1)
+            monster = Enemy(spawn_x, spawn_y, self.game.assets, max_hp=300, speed=60, damage=1)
             self.enemies.add(monster)
 
         self.chests = [Chest(cx, cy, self.game.assets) for cx, cy in self.level.chest_spawns]

@@ -40,15 +40,21 @@ class AssetManager:
         self.images["chest_mimic"] = self.load_animation(("assets/sprites/chest"),("chest_mimic_open_anim"),3,scale_factor=3)
         self.images["coin"] = self.load_animation(("assets/sprites/chest"),("coin_anim"),4,scale_factor=3)
         #hearts and swords stuff
-        self.images["dagger"] = self.load_image("assets/tileset/frames/weapon_knife.png", size = (32,32))
+        self.images["double_axe"] = self.load_image("assets/tileset/frames/weapon_double_axe.png", size = (32,48))
+        self.images["machete"] = self.load_image("assets/tileset/frames/weapon_machete.png", size = (16,64))
+        self.images["mace"] = self.load_image("assets/tileset/frames/weapon_mace.png", size = (24,64))
+        self.images["axe"] = self.load_image("assets/tileset/frames/weapon_axe.png", size = (32,32))
+        self.images["club"] = self.load_image("assets/tileset/frames/weapon_baton_with_spikes.png", size = (32,32))
+        self.images["hammer"] = self.load_image("assets/tileset/frames/weapon_big_hammer.png", size = (24,72))
+        self.images["dagger"] = self.load_image("assets/tileset/frames/weapon_knife.png", size = (16,32))
         self.images["orb"] = self.load_image("assets/tileset/frames/skull.png", size = (32,32))
         self.images["arrow"] = self.load_image("assets/tileset/frames/weapon_arrow.png", size = (32,32))
-        self.images["wand"] = self.load_image("assets/tileset/frames/weapon_red_magic_staff.png", size = (28,60))
+        self.images["wand"] = self.load_image("assets/tileset/frames/weapon_red_magic_staff.png", size = (16,48))
         self.images["heart_full"] = self.load_image("assets/sprites/knight/ui_heart_full.png", size = (28,28))
         self.images["heart_half"] = self.load_image("assets/sprites/knight/ui_heart_half.png", size = (28,28))
         self.images["heart_empty"] = self.load_image("assets/sprites/knight/ui_heart_empty.png", size = (28,28))
         self.images["sword"] = self.load_image("assets/sprites/sword/weapon_anime_sword.png", size = (26,58))
-        self.images["katana"] = self.load_image("assets/sprites/sword/weapon_katana.png", size = (26,58))
+        self.images["katana"] = self.load_image("assets/sprites/sword/weapon_katana.png", size = (16,56))
         self.images["green_flask"] = self.load_image("assets/sprites/sword/flask_green.png", size = (32,32))
         self.images["blue_flask"] = self.load_image("assets/sprites/sword/flask_blue.png", size = (32,32))
         self.images["red_flask"] = self.load_image("assets/sprites/sword/flask_red.png", size = (32,32))
@@ -57,5 +63,6 @@ class AssetManager:
         self.images["bow_drawn"] = self.load_image("assets/tileset/frames/weapon_bow_2.png", scale_factor=3)
         self.images["monster_idle"] = self.load_animation(("assets/sprites/monster"),("big_demon_idle_anim"),4,scale_factor=2)
         self.images["monster_run"] = self.load_animation(("assets/sprites/monster"),("big_demon_run_anim"),4,scale_factor=2)
+        
 
         

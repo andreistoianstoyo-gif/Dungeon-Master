@@ -7,12 +7,12 @@ from settings import TILE_SIZE
 
 
 def make_white_flash(surface: pygame.Surface) -> pygame.Surface:
-    raw = pygame.image.tostring(surface, "RGBA", False)
+    raw = pygame.image.tobytes(surface, "RGBA", False)
     pil_img = Image.frombytes("RGBA", surface.get_size(), raw)
     _, _, _, alpha = pil_img.split()
     white = Image.new("L", surface.get_size(), 255)
     flash_img = Image.merge("RGBA", (white, white, white, alpha))
-    return pygame.image.fromstring(flash_img.tobytes(), flash_img.size, "RGBA").convert_alpha()
+    return pygame.image.frombytes(flash_img.tobytes(), flash_img.size, "RGBA").convert_alpha()
 
 
 class Enemy(pygame.sprite.Sprite):
