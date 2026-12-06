@@ -4,10 +4,24 @@ from entities.weapon import create_random_weapon
 
 
 class Loot:
-    def __init__(self, x, y, loot_type, assets,weapon = None):
-        offset_x = random.randint(-24, 24)
-        offset_y = random.randint(8, 28)
-        self.rect = pygame.Rect(x + offset_x, y + offset_y, 32, 32)
+    def __init__(self, chest_rect, loot_type, assets, weapon=None, wall_hitboxes=None):
+        wall_hitboxes = wall_hitboxes or []
+        candidates = [
+            (chest_rect.centerx - 16 + random.randint(-16, 16), chest_rect.bottom + 6),
+            (chest_rect.left - 36, chest_rect.centery - 16),
+            (chest_rect.right + 4, chest_rect.centery - 16),
+            (chest_rect.centerx - 16, chest_rect.top - 36),
+            (chest_rect.x, chest_rect.y),
+        ]
+
+        spawn_pos = candidates[-1]
+        for cx, cy in candidates:
+            test_rect = pygame.Rect(cx, cy, 32, 32)
+            if not any(test_rect.colliderect(w) for w in wall_hitboxes):
+                spawn_pos = (cx, cy)
+                break
+
+        self.rect = pygame.Rect(spawn_pos[0], spawn_pos[1], 32, 32)
         self.loot_type = loot_type
         self.weapon = weapon
 
@@ -15,7 +29,7 @@ class Loot:
             self.frames = [self.weapon.image]
         else:
             loaded = assets.images[loot_type]
-            self.frames = loaded if isinstance(loaded,list) else [loaded]
+            self.frames = loaded if isinstance(loaded, list) else [loaded]
 
         self.frames_index = 0
         self.animation_timer = 0
@@ -43,13 +57,14 @@ class Loot:
             player.coins += 1
 
     def draw(self, screen, camera_x, camera_y):
-            if self.weapon is not None:
-                center = (self.rect.centerx - camera_x, self.rect.centery - camera_y)
-                pygame.draw.circle(screen,self.weapon.colour,center,18,2)
-    
-            current_image = self.frames[self.frames_index]
-            image_rect = current_image.get_rect(center = self.rect.center)
-            screen.blit(current_image,image_rect.move(-camera_x,-camera_y))
+        if self.weapon is not None:
+            center = (self.rect.centerx - camera_x, self.rect.centery - camera_y)
+            pygame.draw.circle(screen, self.weapon.colour, center, 18, 2)
+
+        current_image = self.frames[self.frames_index]
+        image_rect = current_image.get_rect(center=self.rect.center)
+        screen.blit(current_image, image_rect.move(-camera_x, -camera_y))
+
 
 class Chest:
     def __init__(self, x, y, assets):
@@ -68,10 +83,10 @@ class Chest:
                 self.animation_timer = 0
                 self.frame_index += 1
 
-    def open(self):
+    def open(self, wall_hitboxes=None):
         self.is_open = True
         weapon = create_random_weapon(self.assets) if self.loot_type == "weapon" else None
-        return Loot(self.rect.centerx - 16, self.rect.bottom + 8, self.loot_type, self.assets,weapon=weapon)
+        return Loot(self.rect, self.loot_type, self.assets, weapon=weapon, wall_hitboxes=wall_hitboxes)
 
     def draw(self, screen, camera_x, camera_y):
         screen.blit(self.frames[self.frame_index], (self.rect.x - camera_x, self.rect.y - camera_y))

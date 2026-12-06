@@ -849,6 +849,11 @@
  </tile>
  <tile id="282">
   <image source="assets/tileset/frames/wall_fountain_basin_blue_anim_f0.png" width="16" height="16"/>
+  <animation>
+   <frame tileid="282" duration="100"/>
+   <frame tileid="283" duration="100"/>
+   <frame tileid="284" duration="100"/>
+  </animation>
  </tile>
  <tile id="283">
   <image source="assets/tileset/frames/wall_fountain_basin_blue_anim_f1.png" width="16" height="16"/>
@@ -872,6 +877,11 @@
  </tile>
  <tile id="288">
   <image source="assets/tileset/frames/wall_fountain_mid_blue_anim_f0.png" width="16" height="16"/>
+  <animation>
+   <frame tileid="288" duration="100"/>
+   <frame tileid="289" duration="100"/>
+   <frame tileid="290" duration="100"/>
+  </animation>
  </tile>
  <tile id="289">
   <image source="assets/tileset/frames/wall_fountain_mid_blue_anim_f1.png" width="16" height="16"/>
@@ -949,11 +959,6 @@
  </tile>
  <tile id="312">
   <image source="assets/tileset/frames/wall_top_right.png" width="16" height="16"/>
-  <animation>
-   <frame tileid="291" duration="100"/>
-   <frame tileid="292" duration="100"/>
-   <frame tileid="293" duration="100"/>
-  </animation>
  </tile>
  <tile id="313">
   <image source="assets/tileset/frames/weapon_anime_sword.png" width="12" height="30"/>

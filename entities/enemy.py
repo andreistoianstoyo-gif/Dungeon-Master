@@ -16,11 +16,15 @@ def make_white_flash(surface: pygame.Surface) -> pygame.Surface:
 
 
 class Enemy(pygame.sprite.Sprite):
-    def __init__(self, x, y, assets, max_hp, speed, damage):
+    def __init__(self, x, y, assets, max_hp, speed, damage, enemy_type="monster"):
         super().__init__()
         self.assets = assets
-        self.idle_frames = self.assets.images["monster_idle"]
-        self.run_frames = self.assets.images["monster_run"]
+        if enemy_type == "big_zombie":
+            self.idle_frames = self.assets.images["big_zombie_idle"]
+            self.run_frames = self.assets.images["big_zombie_run"]
+        else:
+            self.idle_frames = self.assets.images["monster_idle"]
+            self.run_frames = self.assets.images["monster_run"]
 
         self.idle_flash = [make_white_flash(f) for f in self.idle_frames]
         self.run_flash = [make_white_flash(f) for f in self.run_frames]

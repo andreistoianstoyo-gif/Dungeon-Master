@@ -63,6 +63,7 @@ class AssetManager:
         self.images["bow_drawn"] = self.load_image("assets/tileset/frames/weapon_bow_2.png", scale_factor=3)
         self.images["monster_idle"] = self.load_animation(("assets/sprites/monster"),("big_demon_idle_anim"),4,scale_factor=2)
         self.images["monster_run"] = self.load_animation(("assets/sprites/monster"),("big_demon_run_anim"),4,scale_factor=2)
-        
-
-        
+        self.images["big_zombie_idle"] = self.load_animation(("assets/sprites/monster"),("big_zombie_idle_anim"),4,scale_factor=2)
+        self.images["big_zombie_run"] = self.load_animation(("assets/sprites/monster"),("big_zombie_run_anim"),4,scale_factor=2)
+        self.images["door_closed"] = self.load_image("assets/tileset/frames/doors_leaf_closed.png", size=(TILE_SIZE * 2, TILE_SIZE * 2))
+        self.images["door_open"] = self.load_image("assets/tileset/frames/doors_leaf_open.png", size=(TILE_SIZE * 2, TILE_SIZE * 2))
