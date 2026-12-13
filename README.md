@@ -1,17 +1,22 @@
-# Dungeon Master Alpha
+# Dungeon Master
 
 # Description
 A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 
 # NOTE
-- I have NOT used AI at all. I learned pygame from zero.
+- I learned pygame from zero.
+- I specifically used AI to learn pygame, but not to code the game itself
 
 ## Features
-- I used a 16x16 Dungeon Tileset from 0x72 to generate the map and the walls (https://0x72.itch.io/16x16-dungeon-tileset).
-- I created a combat system.
-- The monster has 100 hp and the sword deals 25 damage. The player has 3 hearts, in total 6 healthpoints.
-- Added follow-up camera.
-- Made sure you will NOT clip through walls.
+- i used a 16x16 Dungeon Tileset from 0x72 to generate the map and the walls (https://0x72.itch.io/16x16-dungeon-tileset).
+- i created a combat system.
+- added 2 types of monsters now.
+- lobby screen and multiple levels
+- chest with loots
+- various loots such as swords,bows,mage staffs
+- pause menu with Resume, Reset Level and Return to Lobby
+- follow-up camera.
+- changed the layout of the levels to be more dungeon-like
 
 ## Controls
 
@@ -19,15 +24,13 @@ A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 - Left Click to Attack
 - Shift to toggle SHIFT-LOCK
 - R to Restart the game
-- ESC to exit the game
+- ESC to enter pause menu
+- Enter to enter the dungeon
 
 # Incoming updates
-- Multiple dungeon rooms and level transitions
-- Advanced pathfinding
-- More enemies
-- Loot
 - Sounds(sounds effect and background music)
 - Bosses
+- More levels of course 
 
 ## Installation & Setup
 
