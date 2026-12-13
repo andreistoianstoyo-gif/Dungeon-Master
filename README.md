@@ -1,10 +1,9 @@
-# Dungeon Master (`v0.1 — Playable Alpha`)
+# Dungeon Master Alpha
 
 # Description
 A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 
 # NOTE
-- This is the initial playable alpha (`v0.1`) focusing on core movement, melee combat, and enemy AI mechanics. More levels and enemies are planned in the roadmap below.
 - I have NOT used AI at all. I learned pygame from zero.
 
 ## Features
