@@ -48,5 +48,8 @@ A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 # GAMEPLAY PREVIEW
 
 
-https://github.com/user-attachments/assets/9112a19e-506e-4a98-9d4d-8fd77f50a818
+
+https://github.com/user-attachments/assets/99332ca2-679d-4e20-a37a-b7533d257fd8
+
+
 
