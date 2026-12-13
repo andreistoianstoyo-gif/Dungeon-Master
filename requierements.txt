@@ -1,1 +1,7 @@
 pygame-ce
+pygame-gui
+Pillow
+pytmx
+pyscroll
+pathfinding
+pytweening
