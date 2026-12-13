@@ -8,14 +8,14 @@ A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 - I specifically used AI to learn pygame, but not to code the game itself
 
 ## Features
-- i used a 16x16 Dungeon Tileset from 0x72 to generate the map and the walls (https://0x72.itch.io/16x16-dungeon-tileset).
-- i created a combat system.
-- added 2 types of monsters now.
+- i used a 16x16 Dungeon Tileset from 0x72 to generate the map and the walls (https://0x72.itch.io/16x16-dungeon-tileset)
+- i created a combat system with cooldown which varies from weapon to weapon
 - lobby screen and multiple levels
-- chest with loots
-- various loots such as swords,bows,mage staffs
-- pause menu with Resume, Reset Level and Return to Lobby
-- follow-up camera.
+- added 11 weapons with 5 rarities(Common, Rare, Epic, Legendary and Mythic) from which 9 are melee weapons(Katana, Dagger, Hammer, Club, Axe, Mace, Machete, Double Axe) with different stats and 2 ranged weapons(Hunter Bow with arrows and Staff Mage with skulls)
+- 4 types of potions(the red flash which gives you +2hp AKA 1 heart), (the yellow flask which gives you + 35 speed for 8 seconds), (the blue flask which gives you attack speed during the dungeon),(the green flash which adds another heart to the total of hearts) and coins, ofc
+- monsters have A* pathfinding and there are 2 types of monsters, the red one which has 220 health and the green-ish one which has 340 health, they don't overlap and they go around the walls(they won't be stuck unless i spawned them into walls)
+- pause menu with blurred background where you have Resume, Reset Level and Return to Lobby
+- follow-up camera
 - changed the layout of the levels to be more dungeon-like
 
 ## Controls
@@ -23,6 +23,7 @@ A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 - WASD to move character
 - Left Click to Attack
 - Shift to toggle SHIFT-LOCK
+- E to change the weapon or open the chest
 - R to Restart the game
 - ESC to enter pause menu
 - Enter to enter the dungeon
@@ -49,7 +50,12 @@ A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 
 
 
-https://github.com/user-attachments/assets/99332ca2-679d-4e20-a37a-b7533d257fd8
+https://github.com/user-attachments/assets/52fb0b69-38f4-47f6-bd8c-3b85c73a735a
+
+
+
+
+
 
 
 
