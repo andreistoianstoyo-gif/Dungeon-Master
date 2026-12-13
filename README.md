@@ -4,8 +4,7 @@
 A 2D Dungeon Game where you are a knight and you have to defeat the monsters
 
 # NOTE
-- I learned pygame from zero.
-- I specifically used AI to learn pygame, but not to code the game itself
+- i used ai to learn pygame and for help with few parts of the game but the rest of it it's written by me
 
 ## Features
 - i used a 16x16 Dungeon Tileset from 0x72 to generate the map and the walls (https://0x72.itch.io/16x16-dungeon-tileset)
